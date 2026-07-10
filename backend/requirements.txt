@@ -1,0 +1,11 @@
+Django==5.0.3
+djangorestframework==3.15.1
+djangorestframework-simplejwt==5.3.1
+python-decouple==3.8
+reportlab==4.1.0
+openpyxl==3.1.2
+django-cors-headers==4.3.1
+PyMySQL==1.1.0
+cryptography
+django-stubs
+matplotlib==3.11.0

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-heading: "Sora", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  --color-cream: #FAFAF8;
+  --color-cream-soft: #F3F5F9;
+  --color-surface: #FFFFFF;
+  --color-blue: #2563EB;
+  --color-blue-light: #60A5FA;
+  --color-blue-dark: #1D4ED8;
+  --color-ink: #111827;
+  --color-ink-soft: #6B7280;
+  --color-border: #E5E7EB;
+  --color-success: #16A34A;
+  --color-danger: #DC2626;
+  --color-warning: #D97706;
+
+  /* Role accents — admin stays on the primary blue; faculty/student get
+     their own identity so the shell visibly signals who's logged in. */
+  --color-violet: #7C3AED;
+  --color-violet-light: #A78BFA;
+  --color-emerald: #059669;
+  --color-emerald-light: #34D399;
+}
+
+/*
+ * Dark mode re-points the same semantic tokens rather than duplicating
+ * every component's classes — anything using bg-surface/text-ink/etc.
+ * adapts automatically once `.dark` is on <html> (see ThemeContext).
+ */
+.dark {
+  --color-cream: #0B0F17;
+  --color-cream-soft: #161B26;
+  --color-surface: #10141D;
+  --color-blue: #3B82F6;
+  --color-blue-light: #60A5FA;
+  --color-blue-dark: #2563EB;
+  --color-ink: #F3F4F6;
+  --color-ink-soft: #9CA3AF;
+  --color-border: #262C38;
+  --color-success: #22C55E;
+  --color-danger: #EF4444;
+  --color-warning: #F59E0B;
+
+  --color-violet: #8B5CF6;
+  --color-violet-light: #A78BFA;
+  --color-emerald: #10B981;
+  --color-emerald-light: #34D399;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+}

@@ -1,0 +1,5 @@
+[tool.pyrefly]
+python-interpreter-path = "backend/.venv/Scripts/python.exe"
+
+[tool.pyright]
+extraPaths = ["./backend"]
