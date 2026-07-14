@@ -9,17 +9,14 @@ import Button from '../../components/Button'
 import Modal from '../../components/Modal'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import Input from '../../components/Input'
-import Select from '../../components/Select'
 import Table from '../../components/Table'
 import { useApi } from '../../hooks/useApi'
 import * as courseService from '../../services/courseService'
-import * as departmentService from '../../services/departmentService'
 import toast from 'react-hot-toast'
 
 export default function Courses() {
   const navigate = useNavigate()
   const { data: courses, loading, error, reload } = useApi(courseService.listCourses)
-  const { data: departments } = useApi(departmentService.listDepartments)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -28,7 +25,7 @@ export default function Courses() {
 
   const openAdd = () => {
     setEditing(null)
-    reset({ code: '', name: '', department: '', duration_years: 4, total_semesters: 8 })
+    reset({ code: '', name: '', duration_years: 4, total_semesters: 8 })
     setModalOpen(true)
   }
 
@@ -38,7 +35,6 @@ export default function Courses() {
     reset({
       code: c.code,
       name: c.name,
-      department: c.department || '',
       duration_years: c.duration_years,
       total_semesters: c.total_semesters,
     })
@@ -47,7 +43,8 @@ export default function Courses() {
 
   const onSubmit = async (formData) => {
     const payload = {
-      ...formData,
+      code: formData.code,
+      name: formData.name,
       duration_years: parseInt(formData.duration_years),
       total_semesters: parseInt(formData.total_semesters),
     }
@@ -86,13 +83,12 @@ export default function Courses() {
         icon={FiBookOpen}
         action={<Button onClick={openAdd}><FiPlus size={16} /> Add Course</Button>}
       >
-        <Table loading={loading} error={error} empty={courses && courses.length === 0} emptyMessage="No courses yet — add the first one.">
+        <Table loading={loading} error={error} empty={courses && courses.length === 0} emptyMessage="No courses yet — add the first one (e.g. B.E, B.Tech, MBA).">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
                 <th className="py-3 font-medium">Code</th>
                 <th className="py-3 font-medium">Name</th>
-                <th className="py-3 font-medium">Department</th>
                 <th className="py-3 font-medium">Duration</th>
                 <th className="py-3 font-medium text-right">Actions</th>
               </tr>
@@ -109,22 +105,13 @@ export default function Courses() {
                     {c.name}
                     <FiExternalLink size={12} className="text-ink-soft/60" />
                   </td>
-                  <td className="py-3 text-ink-soft">{c.department_details?.name || 'N/A'}</td>
                   <td className="py-3 text-ink-soft">{c.duration_years} yrs / {c.total_semesters} sem</td>
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
-                      <button
-                        className="hover:text-ink transition-colors"
-                        onClick={(e) => openEdit(c, e)}
-                        aria-label="Edit"
-                      >
+                      <button className="hover:text-ink transition-colors" onClick={(e) => openEdit(c, e)} aria-label="Edit">
                         <FiEdit2 size={16} />
                       </button>
-                      <button
-                        className="hover:text-danger transition-colors"
-                        onClick={(e) => { e.stopPropagation(); setDeleteTarget(c) }}
-                        aria-label="Delete"
-                      >
+                      <button className="hover:text-danger transition-colors" onClick={(e) => { e.stopPropagation(); setDeleteTarget(c) }} aria-label="Delete">
                         <FiTrash2 size={16} />
                       </button>
                     </div>
@@ -138,12 +125,8 @@ export default function Courses() {
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Course' : 'Add Course'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Input label="Code" error={errors.code?.message} {...register('code', { required: 'Code is required' })} />
-          <Input label="Name" error={errors.name?.message} {...register('name', { required: 'Name is required' })} />
-          <Select label="Department" error={errors.department?.message} {...register('department', { required: 'Department is required' })}>
-            <option value="">Select Department</option>
-            {departments?.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.code})</option>)}
-          </Select>
+          <Input label="Code" placeholder="e.g. BTECH" error={errors.code?.message} {...register('code', { required: 'Code is required' })} />
+          <Input label="Name" placeholder="e.g. B.Tech" error={errors.name?.message} {...register('name', { required: 'Name is required' })} />
           <div className="grid grid-cols-2 gap-4">
             <Input label="Duration (years)" type="number" min={1} error={errors.duration_years?.message} {...register('duration_years', { required: true, min: 1 })} />
             <Input label="Total Semesters" type="number" min={1} error={errors.total_semesters?.message} {...register('total_semesters', { required: true, min: 1 })} />
@@ -162,7 +145,6 @@ export default function Courses() {
         title="Delete Course"
         message={`Are you sure you want to delete "${deleteTarget?.name}"? This cannot be undone.`}
         confirmLabel="Delete"
-        variant="danger"
       />
     </DashboardLayout>
   )
