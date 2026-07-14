@@ -41,3 +41,4 @@ dist/
 
 # Personal/unrelated files dropped in repo root
 /B.E.CSE.pdf
+*.zip
