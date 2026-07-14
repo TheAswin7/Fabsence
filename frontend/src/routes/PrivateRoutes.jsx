@@ -5,6 +5,7 @@ import ProtectedRoute from '../components/ProtectedRoute'
 const Dashboard = lazy(() => import('../pages/Dashboard'))
 const Departments = lazy(() => import('../pages/Departments'))
 const Courses = lazy(() => import('../pages/Courses'))
+const CourseDetail = lazy(() => import('../pages/Courses/detail'))
 const Subjects = lazy(() => import('../pages/Subjects'))
 const Students = lazy(() => import('../pages/Students'))
 const Faculty = lazy(() => import('../pages/Faculty'))
@@ -12,6 +13,7 @@ const Attendance = lazy(() => import('../pages/Attendance'))
 const Reports = lazy(() => import('../pages/Reports'))
 const Messages = lazy(() => import('../pages/Messages'))
 const Notifications = lazy(() => import('../pages/Notifications'))
+const Announcements = lazy(() => import('../pages/Announcements'))
 const Settings = lazy(() => import('../pages/Settings'))
 const Profile = lazy(() => import('../pages/Profile'))
 
@@ -20,12 +22,14 @@ const PrivateRoutes = [
   <Route key="admin-dashboard" path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><Dashboard /></ProtectedRoute>} />,
   <Route key="admin-departments" path="/admin/departments" element={<ProtectedRoute allowedRoles={['admin']}><Departments /></ProtectedRoute>} />,
   <Route key="admin-courses" path="/admin/courses" element={<ProtectedRoute allowedRoles={['admin']}><Courses /></ProtectedRoute>} />,
+  <Route key="admin-courses-detail" path="/admin/courses/:id" element={<ProtectedRoute allowedRoles={['admin']}><CourseDetail /></ProtectedRoute>} />,
   <Route key="admin-subjects" path="/admin/subjects" element={<ProtectedRoute allowedRoles={['admin']}><Subjects /></ProtectedRoute>} />,
   <Route key="admin-students" path="/admin/students" element={<ProtectedRoute allowedRoles={['admin']}><Students /></ProtectedRoute>} />,
   <Route key="admin-faculty" path="/admin/faculty" element={<ProtectedRoute allowedRoles={['admin']}><Faculty /></ProtectedRoute>} />,
   <Route key="admin-reports" path="/admin/reports" element={<ProtectedRoute allowedRoles={['admin']}><Reports /></ProtectedRoute>} />,
   <Route key="admin-messages" path="/admin/messages" element={<ProtectedRoute allowedRoles={['admin']}><Messages /></ProtectedRoute>} />,
   <Route key="admin-notifications" path="/admin/notifications" element={<ProtectedRoute allowedRoles={['admin']}><Notifications /></ProtectedRoute>} />,
+  <Route key="admin-announcements" path="/admin/announcements" element={<ProtectedRoute allowedRoles={['admin']}><Announcements /></ProtectedRoute>} />,
   <Route key="admin-settings" path="/admin/settings" element={<ProtectedRoute allowedRoles={['admin']}><Settings /></ProtectedRoute>} />,
   <Route key="admin-profile" path="/admin/profile" element={<ProtectedRoute allowedRoles={['admin']}><Profile /></ProtectedRoute>} />,
 

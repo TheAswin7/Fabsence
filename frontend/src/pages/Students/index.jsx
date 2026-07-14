@@ -6,6 +6,7 @@ import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import Input from '../../components/Input'
 import Select from '../../components/Select'
 import Table from '../../components/Table'
@@ -22,21 +23,16 @@ export default function Students() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [deactivateTarget, setDeactivateTarget] = useState(null)
+  const [unblockTarget, setUnblockTarget] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
   const openAdd = () => {
     setEditing(null)
     reset({
-      name: '',
-      email: '',
-      password: '',
-      roll_number: '',
-      semester: 1,
-      section: 'A',
-      department: '',
-      course: '',
-      admission_year: new Date().getFullYear(),
-      phone: '',
+      name: '', email: '', password: '', roll_number: '',
+      semester: 1, section: 'A', department: '', course: '',
+      admission_year: new Date().getFullYear(), phone: '',
     })
     setModalOpen(true)
   }
@@ -64,8 +60,7 @@ export default function Students() {
       semester: parseInt(formData.semester),
       admission_year: parseInt(formData.admission_year),
     }
-    if (editing) delete payload.password // password isn't editable from this form
-
+    if (editing) delete payload.password
     try {
       if (editing) {
         await studentService.updateStudent(editing.id, payload)
@@ -81,25 +76,29 @@ export default function Students() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to deactivate this student?')) return
+  const handleDeactivate = async () => {
+    if (!deactivateTarget) return
     try {
-      await studentService.deleteStudent(id)
+      await studentService.deleteStudent(deactivateTarget.id)
       toast.success('Student deactivated')
       reload()
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not deactivate student.'))
+    } finally {
+      setDeactivateTarget(null)
     }
   }
 
-  const handleUnblock = async (id) => {
-    if (!window.confirm('Restore this student\'s access? Their flag count stays on record.')) return
+  const handleUnblock = async () => {
+    if (!unblockTarget) return
     try {
-      await studentService.unblockStudent(id)
+      await studentService.unblockStudent(unblockTarget.id)
       toast.success('Access restored')
       reload()
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not restore access.'))
+    } finally {
+      setUnblockTarget(null)
     }
   }
 
@@ -144,10 +143,12 @@ export default function Students() {
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       {s.is_blocked && (
-                        <button className="hover:text-success transition-colors" onClick={() => handleUnblock(s.id)} title="Restore access"><FiUnlock size={16} /></button>
+                        <button className="hover:text-success transition-colors" onClick={() => setUnblockTarget(s)} title="Restore access">
+                          <FiUnlock size={16} />
+                        </button>
                       )}
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(s)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(s.id)}><FiTrash2 size={16} /></button>
+                      <button className="hover:text-danger transition-colors" onClick={() => setDeactivateTarget(s)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -165,37 +166,48 @@ export default function Students() {
             <Input label="Password" type="password" error={errors.password?.message} {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'At least 6 characters' } })} />
           )}
           <Input label="Roll Number" error={errors.roll_number?.message} {...register('roll_number', { required: 'Roll number is required' })} />
-
           <Select label="Department" error={errors.department?.message} {...register('department', { required: 'Department is required' })}>
             <option value="">Select Department</option>
-            {departments?.map((d) => (
-              <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
-            ))}
+            {departments?.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.code})</option>)}
           </Select>
-
           <Select label="Course" error={errors.course?.message} {...register('course', { required: 'Course is required' })}>
             <option value="">Select Course</option>
-            {courses?.map((c) => (
-              <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
-            ))}
+            {courses?.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
           </Select>
-
           <div className="grid grid-cols-2 gap-4">
             <Input label="Semester" type="number" min={1} error={errors.semester?.message} {...register('semester', { required: 'Semester is required', min: 1 })} />
             <Input label="Section" error={errors.section?.message} {...register('section', { required: 'Section is required' })} />
           </div>
-
           <div className="grid grid-cols-2 gap-4">
             <Input label="Admission Year" type="number" error={errors.admission_year?.message} {...register('admission_year', { required: 'Admission year is required' })} />
             <Input label="Phone" error={errors.phone?.message} {...register('phone')} />
           </div>
-
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button type="submit">{editing ? 'Save Changes' : 'Add Student'}</Button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={!!deactivateTarget}
+        onClose={() => setDeactivateTarget(null)}
+        onConfirm={handleDeactivate}
+        title="Deactivate Student"
+        message={`Deactivate "${deactivateTarget?.user_details?.name}"? Their account will be disabled but data is preserved.`}
+        confirmLabel="Deactivate"
+        variant="danger"
+      />
+
+      <ConfirmDialog
+        open={!!unblockTarget}
+        onClose={() => setUnblockTarget(null)}
+        onConfirm={handleUnblock}
+        title="Restore Student Access"
+        message={`Restore access for "${unblockTarget?.user_details?.name}"? Their flag count stays on record.`}
+        confirmLabel="Restore Access"
+        variant="primary"
+      />
     </DashboardLayout>
   )
 }

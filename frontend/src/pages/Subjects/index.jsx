@@ -6,6 +6,7 @@ import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import Input from '../../components/Input'
 import Select from '../../components/Select'
 import Table from '../../components/Table'
@@ -20,42 +21,29 @@ export default function Subjects() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
   const openAdd = () => {
     setEditing(null)
-    reset({
-      code: '',
-      name: '',
-      course: '',
-      semester: 1
-    })
+    reset({ code: '', name: '', course: '', semester: 1 })
     setModalOpen(true)
   }
 
   const openEdit = (s) => {
     setEditing(s)
-    reset({
-      code: s.code,
-      name: s.name,
-      course: s.course || '',
-      semester: s.semester
-    })
+    reset({ code: s.code, name: s.name, course: s.course || '', semester: s.semester })
     setModalOpen(true)
   }
 
   const onSubmit = async (formData) => {
     const course = courses?.find(c => c.id === formData.course)
-    if (!course) {
-      toast.error('Please select a course.')
-      return
-    }
+    if (!course) { toast.error('Please select a course.'); return }
     const payload = {
       ...formData,
       department: course.department,
-      semester: parseInt(formData.semester)
+      semester: parseInt(formData.semester),
     }
-
     try {
       if (editing) {
         await subjectService.updateSubject(editing.id, payload)
@@ -71,14 +59,16 @@ export default function Subjects() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this subject?')) return
+  const handleDelete = async () => {
+    if (!deleteTarget) return
     try {
-      await subjectService.deleteSubject(id)
+      await subjectService.deleteSubject(deleteTarget.id)
       toast.success('Subject removed')
       reload()
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not delete subject.'))
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
@@ -110,7 +100,7 @@ export default function Subjects() {
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(s)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(s.id)}><FiTrash2 size={16} /></button>
+                      <button className="hover:text-danger transition-colors" onClick={() => setDeleteTarget(s)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -124,22 +114,29 @@ export default function Subjects() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Code" error={errors.code?.message} {...register('code', { required: 'Code is required' })} />
           <Input label="Name" error={errors.name?.message} {...register('name', { required: 'Name is required' })} />
-          
           <Select label="Course" error={errors.course?.message} {...register('course', { required: 'Course is required' })}>
             <option value="">Select Course</option>
             {courses?.map((c) => (
               <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
             ))}
           </Select>
-
           <Input label="Semester" type="number" error={errors.semester?.message} {...register('semester', { required: 'Semester is required', min: 1 })} />
-
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button type="submit">{editing ? 'Save Changes' : 'Add Subject'}</Button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Delete Subject"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? Sessions linked to this subject cannot be deleted.`}
+        confirmLabel="Delete"
+        variant="danger"
+      />
     </DashboardLayout>
   )
 }

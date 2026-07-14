@@ -6,6 +6,7 @@ import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import Input from '../../components/Input'
 import Select from '../../components/Select'
 import Table from '../../components/Table'
@@ -15,8 +16,6 @@ import * as departmentService from '../../services/departmentService'
 import * as subjectService from '../../services/subjectService'
 import toast from 'react-hot-toast'
 
-// e.g. "2026-27" for anything from July 2026 onward, "2025-26" before that —
-// just a sane default the admin can still edit before assigning.
 function defaultAcademicYear() {
   const now = new Date()
   const startYear = now.getMonth() >= 5 ? now.getFullYear() : now.getFullYear() - 1
@@ -29,6 +28,7 @@ export default function Faculty() {
   const { data: subjects } = useApi(subjectService.listSubjects)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
   const [subjectsModalFaculty, setSubjectsModalFaculty] = useState(null)
@@ -38,15 +38,7 @@ export default function Faculty() {
 
   const openAdd = () => {
     setEditing(null)
-    reset({
-      name: '',
-      email: '',
-      password: '',
-      employee_code: '',
-      department: '',
-      designation: '',
-      phone: '',
-    })
+    reset({ name: '', email: '', password: '', employee_code: '', department: '', designation: '', phone: '' })
     setModalOpen(true)
   }
 
@@ -67,7 +59,6 @@ export default function Faculty() {
   const onSubmit = async (formData) => {
     const payload = { ...formData }
     if (editing) delete payload.password
-
     try {
       if (editing) {
         await facultyService.updateFaculty(editing.id, payload)
@@ -83,14 +74,16 @@ export default function Faculty() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this faculty member?')) return
+  const handleDelete = async () => {
+    if (!deleteTarget) return
     try {
-      await facultyService.deleteFaculty(id)
+      await facultyService.deleteFaculty(deleteTarget.id)
       toast.success('Faculty removed')
       reload()
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not delete faculty member.'))
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
@@ -120,7 +113,6 @@ export default function Faculty() {
     }
   }
 
-  // Keep the modal's data in sync once `faculty` reloads after an assign/unassign.
   const liveSubjectsModalFaculty = subjectsModalFaculty
     ? faculty?.find(f => f.id === subjectsModalFaculty.id) || subjectsModalFaculty
     : null
@@ -156,7 +148,7 @@ export default function Faculty() {
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       <button className="hover:text-blue transition-colors" onClick={() => setSubjectsModalFaculty(f)} title="Manage subjects"><FiBookOpen size={16} /></button>
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(f)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(f.id)}><FiTrash2 size={16} /></button>
+                      <button className="hover:text-danger transition-colors" onClick={() => setDeleteTarget(f)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -166,6 +158,7 @@ export default function Faculty() {
         </Table>
       </Card>
 
+      {/* Add / Edit faculty modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Faculty' : 'Add Faculty'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input label="Full Name" error={errors.name?.message} {...register('name', { required: 'Full name is required' })} />
@@ -174,17 +167,12 @@ export default function Faculty() {
             <Input label="Password" type="password" error={errors.password?.message} {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'At least 6 characters' } })} />
           )}
           <Input label="Employee Code" error={errors.employee_code?.message} {...register('employee_code', { required: 'Employee code is required' })} />
-
           <Select label="Department" error={errors.department?.message} {...register('department', { required: 'Department is required' })}>
             <option value="">Select Department</option>
-            {departments?.map((d) => (
-              <option key={d.id} value={d.id}>{d.name} ({d.code})</option>
-            ))}
+            {departments?.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.code})</option>)}
           </Select>
-
           <Input label="Designation" placeholder="e.g. Assistant Professor" error={errors.designation?.message} {...register('designation')} />
           <Input label="Phone" error={errors.phone?.message} {...register('phone')} />
-
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button type="submit">{editing ? 'Save Changes' : 'Add Faculty'}</Button>
@@ -192,6 +180,7 @@ export default function Faculty() {
         </form>
       </Modal>
 
+      {/* Assign subjects modal */}
       <Modal
         open={!!subjectsModalFaculty}
         onClose={() => setSubjectsModalFaculty(null)}
@@ -215,13 +204,10 @@ export default function Faculty() {
                 </div>
               ))}
             </div>
-
             <form onSubmit={handleAssignSubject} className="space-y-3 pt-4 border-t border-border">
               <Select label="Assign a subject" value={assignSubjectId} onChange={(e) => setAssignSubjectId(e.target.value)}>
                 <option value="">Select subject…</option>
-                {subjects?.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.code})</option>
-                ))}
+                {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
               </Select>
               <Input label="Academic year" value={assignYear} onChange={(e) => setAssignYear(e.target.value)} placeholder="2026-27" />
               <Button type="submit" disabled={assigning || !assignSubjectId} className="w-full">
@@ -231,6 +217,17 @@ export default function Faculty() {
           </div>
         )}
       </Modal>
+
+      {/* Delete confirmation */}
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Remove Faculty Member"
+        message={`Are you sure you want to remove "${deleteTarget?.user_details?.name}"? This cannot be undone.`}
+        confirmLabel="Remove"
+        variant="danger"
+      />
     </DashboardLayout>
   )
 }

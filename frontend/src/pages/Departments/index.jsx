@@ -6,6 +6,7 @@ import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Modal from '../../components/Modal'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import Input from '../../components/Input'
 import Table from '../../components/Table'
 import { useApi } from '../../hooks/useApi'
@@ -16,9 +17,10 @@ export default function Departments() {
   const { data: departments, loading, error, reload } = useApi(departmentService.listDepartments)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
-  const openAdd = () => { setEditing(null); reset({ code: '', name: '' }); setModalOpen(true) }
+  const openAdd = () => { setEditing(null); reset({ code: '', name: '', description: '' }); setModalOpen(true) }
   const openEdit = (d) => { setEditing(d); reset(d); setModalOpen(true) }
 
   const onSubmit = async (formData) => {
@@ -37,14 +39,16 @@ export default function Departments() {
     }
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this department?')) return
+  const handleDelete = async () => {
+    if (!deleteTarget) return
     try {
-      await departmentService.deleteDepartment(id)
+      await departmentService.deleteDepartment(deleteTarget.id)
       toast.success('Department removed')
       reload()
     } catch (err) {
       toast.error(getErrorMessage(err, 'Could not delete department.'))
+    } finally {
+      setDeleteTarget(null)
     }
   }
 
@@ -67,12 +71,12 @@ export default function Departments() {
             <tbody>
               {departments?.map((d) => (
                 <tr key={d.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 text-ink-soft">{d.code}</td>
+                  <td className="py-3 text-ink-soft font-mono">{d.code}</td>
                   <td className="py-3 text-ink font-medium">{d.name}</td>
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(d)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(d.id)}><FiTrash2 size={16} /></button>
+                      <button className="hover:text-danger transition-colors" onClick={() => setDeleteTarget(d)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -92,6 +96,16 @@ export default function Departments() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Delete Department"
+        message={`Are you sure you want to delete "${deleteTarget?.name}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+      />
     </DashboardLayout>
   )
 }

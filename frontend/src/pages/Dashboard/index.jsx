@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FiUsers, FiUserCheck, FiGrid, FiLayers, FiTrendingUp, FiBookOpen, FiCalendar } from 'react-icons/fi'
+import { FiUsers, FiUserCheck, FiGrid, FiLayers, FiTrendingUp, FiBookOpen, FiCalendar, FiBell } from 'react-icons/fi'
 import { useAuth } from '../../hooks/useAuth'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
@@ -15,6 +15,7 @@ import * as departmentService from '../../services/departmentService'
 import * as subjectService from '../../services/subjectService'
 import * as attendanceService from '../../services/attendanceService'
 import * as reportService from '../../services/reportService'
+import * as notificationService from '../../services/notificationService'
 import { LOW_ATTENDANCE_THRESHOLD } from '../../utils/constants'
 
 const LIVE_POLL_MS = 30000
@@ -65,6 +66,52 @@ function Stat({ label, value, suffix = '', icon: Icon, loading, error, color = '
   )
 }
 
+// ─── Announcements Widget ─────────────────────────────────────────────────────
+function AnnouncementsWidget() {
+  const { data: notifications, loading, reload } = useApi(notificationService.listNotifications, [], { pollMs: LIVE_POLL_MS })
+  const latest = (notifications || []).slice(0, 3)
+
+  const handleMarkRead = async (id) => {
+    try {
+      await notificationService.markAsRead(id)
+      reload()
+    } catch { /* noop */ }
+  }
+
+  if (loading) return null
+  if (latest.length === 0) return null
+
+  return (
+    <Card title="Announcements" icon={FiBell}>
+      <div className="space-y-2">
+        {latest.map(n => (
+          <div
+            key={n.id}
+            className={`flex items-start gap-3 px-4 py-3 rounded-xl border transition-colors ${
+              n.is_read ? 'border-border bg-transparent' : 'border-blue/20 bg-blue/5'
+            }`}
+          >
+            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.is_read ? 'bg-border' : 'bg-blue'}`} />
+            <div className="flex-1 min-w-0">
+              <p className={`text-sm font-medium ${n.is_read ? 'text-ink-soft' : 'text-ink'}`}>{n.title}</p>
+              {n.message && <p className="text-xs text-ink-soft mt-0.5 line-clamp-2">{n.message}</p>}
+              <p className="text-[11px] text-ink-soft/60 mt-1">{new Date(n.created_at).toLocaleString()}</p>
+            </div>
+            {!n.is_read && (
+              <button
+                onClick={() => handleMarkRead(n.id)}
+                className="text-xs text-blue hover:underline shrink-0"
+              >
+                Mark read
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
 function AdminView() {
   const { data: students, loading: sL, error: sE } = useApi(studentService.listStudents, [], { pollMs: LIVE_POLL_MS })
   const { data: faculty, loading: fL, error: fE } = useApi(facultyService.listFaculty, [], { pollMs: LIVE_POLL_MS })
@@ -93,6 +140,8 @@ function AdminView() {
           <Card><Stat label="Subjects" value={subjects?.length ?? 0} icon={FiLayers} loading={subL} error={subE} color="danger" /></Card>
         </motion.div>
       </motion.div>
+
+      <AnnouncementsWidget />
 
       <Card title="Attendance Trend" className="mt-2">
         <div className="flex items-center justify-between text-xs text-ink-soft mb-4">
@@ -149,6 +198,8 @@ function FacultyView() {
 
   return (
     <div className="space-y-6">
+      <AnnouncementsWidget />
+
       <Card title="My Subjects">
         {fL ? (
           <div className="flex justify-center py-8"><Loader /></div>
@@ -222,6 +273,8 @@ function StudentView() {
         </Alert>
       )}
 
+      <AnnouncementsWidget />
+
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
         <Card>
           <div className="flex items-center justify-between mb-1">
@@ -282,7 +335,7 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout title={titles[role] || 'Dashboard'}>
-      {role === 'admin' && <AdminView />}
+      {role === 'admin'   && <AdminView />}
       {role === 'faculty' && <FacultyView />}
       {role === 'student' && <StudentView />}
     </DashboardLayout>

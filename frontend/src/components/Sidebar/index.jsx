@@ -17,6 +17,7 @@ const navByRole = {
     { to: '/admin/reports', label: 'Reports', icon: FiBarChart2 },
     { to: '/admin/messages', label: 'Messages', icon: FiMail },
     { to: '/admin/notifications', label: 'Notifications', icon: FiBell },
+    { to: '/admin/announcements', label: 'Announcements', icon: FiBell },
     { to: '/admin/settings', label: 'Settings', icon: FiSettings },
   ],
   faculty: [
