@@ -86,7 +86,7 @@ class StudentViewSet(TenantScopedViewSet):
     # nests department_details off the *course's* department — a separate
     # FK path from the student's own department above, and one that was
     # missing here, so it fired a fresh query per row.
-    queryset = Student.objects.select_related('user', 'department', 'course__department', 'face_profile')
+    queryset = Student.objects.select_related('user', 'department', 'course__department', 'face_profile').order_by('roll_number')
     serializer_class = StudentSerializer
 
     def get_permissions(self):

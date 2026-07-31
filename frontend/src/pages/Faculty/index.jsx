@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { FiPlus, FiEdit2, FiTrash2, FiUserCheck, FiBookOpen, FiX } from 'react-icons/fi'
+import { FiPlus, FiEdit2, FiTrash2, FiUserCheck, FiBookOpen, FiX, FiSearch } from 'react-icons/fi'
 import { getErrorMessage } from '../../utils/errors'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
@@ -27,11 +27,23 @@ export default function Faculty() {
   const { data: faculty, loading, error, reload } = useApi(facultyService.listFaculty)
   const { data: departments } = useApi(departmentService.listDepartments)
   const { data: subjects } = useApi(subjectService.listSubjects)
+  const [searchQuery, setSearchQuery] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
   const [subjectsModalFaculty, setSubjectsModalFaculty] = useState(null)
+
+  const filteredFaculty = faculty?.filter((f) => {
+    const query = searchQuery.toLowerCase()
+    return (
+      f.employee_code?.toLowerCase().includes(query) ||
+      f.user_details?.name?.toLowerCase().includes(query) ||
+      f.user_details?.email?.toLowerCase().includes(query) ||
+      (f.department_details?.name || '').toLowerCase().includes(query) ||
+      (f.designation || '').toLowerCase().includes(query)
+    )
+  })
   const [assignSubjectId, setAssignSubjectId] = useState('')
   const [assignYear, setAssignYear] = useState(defaultAcademicYear())
   const [assigning, setAssigning] = useState(false)
@@ -132,26 +144,39 @@ export default function Faculty() {
         icon={FiUserCheck}
         action={<Button onClick={openAdd}><FiPlus size={16} /> Add Faculty</Button>}
       >
-        <Table loading={loading} error={error} empty={faculty && faculty.length === 0} emptyMessage="No faculty yet — add the first one.">
+        <div className="mb-4">
+          <Input
+            icon={FiSearch}
+            placeholder="Search faculty by name, employee code, department, or designation..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <Table 
+          loading={loading} 
+          error={error} 
+          empty={filteredFaculty && filteredFaculty.length === 0} 
+          emptyMessage={searchQuery ? "No matching faculty found." : "No faculty yet — add the first one."}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
-                <th className="py-3 font-medium">Employee Code</th>
-                <th className="py-3 font-medium">Name</th>
-                <th className="py-3 font-medium">Email</th>
-                <th className="py-3 font-medium">Department</th>
-                <th className="py-3 font-medium">Subjects</th>
+                <th className="py-3 pr-4 font-medium">Employee Code</th>
+                <th className="py-3 pr-4 font-medium">Name</th>
+                <th className="py-3 pr-4 font-medium">Email</th>
+                <th className="py-3 pr-4 font-medium">Department</th>
+                <th className="py-3 pr-4 font-medium">Subjects</th>
                 <th className="py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {faculty?.map((f) => (
+              {filteredFaculty?.map((f) => (
                 <tr key={f.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 text-ink font-mono">{f.employee_code}</td>
-                  <td className="py-3 text-ink font-medium">{f.user_details?.name}</td>
-                  <td className="py-3 text-ink-soft">{f.user_details?.email}</td>
-                  <td className="py-3 text-ink-soft">{f.department_details?.name || 'N/A'}</td>
-                  <td className="py-3 text-ink-soft">{f.assigned_subjects_details?.length || 0}</td>
+                  <td className="py-3 pr-4 text-ink font-mono">{f.employee_code}</td>
+                  <td className="py-3 pr-4 text-ink font-medium">{f.user_details?.name}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{f.user_details?.email}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{f.department_details?.name || 'N/A'}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{f.assigned_subjects_details?.length || 0}</td>
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       <button className="hover:text-blue transition-colors" onClick={() => setSubjectsModalFaculty(f)} title="Manage subjects"><FiBookOpen size={16} /></button>

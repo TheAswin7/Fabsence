@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { FiPlus, FiEdit2, FiTrash2, FiBookOpen } from 'react-icons/fi'
+import { FiPlus, FiEdit2, FiTrash2, FiBookOpen, FiSearch } from 'react-icons/fi'
 import { getErrorMessage } from '../../utils/errors'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
@@ -18,9 +18,19 @@ export default function Courses() {
   const { data: courses, loading, error, reload } = useApi(courseService.listCourses)
   const { data: departments } = useApi(departmentService.listDepartments)
 
+  const [searchQuery, setSearchQuery] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
+
+  const filteredCourses = courses?.filter((c) => {
+    const query = searchQuery.toLowerCase()
+    return (
+      c.code?.toLowerCase().includes(query) ||
+      c.name?.toLowerCase().includes(query) ||
+      (c.department_details?.name || '').toLowerCase().includes(query)
+    )
+  })
 
   const openAdd = () => {
     setEditing(null)
@@ -79,24 +89,37 @@ export default function Courses() {
         icon={FiBookOpen}
         action={<Button onClick={openAdd}><FiPlus size={16} /> Add Course</Button>}
       >
-        <Table loading={loading} error={error} empty={courses && courses.length === 0} emptyMessage="No courses yet — add the first one.">
+        <div className="mb-4">
+          <Input
+            icon={FiSearch}
+            placeholder="Search courses by name, code, or department..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <Table 
+          loading={loading} 
+          error={error} 
+          empty={filteredCourses && filteredCourses.length === 0} 
+          emptyMessage={searchQuery ? "No matching courses found." : "No courses yet — add the first one."}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
-                <th className="py-3 font-medium">Code</th>
-                <th className="py-3 font-medium">Name</th>
-                <th className="py-3 font-medium">Department</th>
-                <th className="py-3 font-medium">Duration</th>
+                <th className="py-3 pr-4 font-medium">Code</th>
+                <th className="py-3 pr-4 font-medium">Name</th>
+                <th className="py-3 pr-4 font-medium">Department</th>
+                <th className="py-3 pr-4 font-medium">Duration</th>
                 <th className="py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {courses?.map((c) => (
+              {filteredCourses?.map((c) => (
                 <tr key={c.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 text-ink font-mono">{c.code}</td>
-                  <td className="py-3 text-ink font-medium">{c.name}</td>
-                  <td className="py-3 text-ink-soft">{c.department_details?.name || 'N/A'}</td>
-                  <td className="py-3 text-ink-soft">{c.duration_years} yrs / {c.total_semesters} sem</td>
+                  <td className="py-3 pr-4 text-ink font-mono">{c.code}</td>
+                  <td className="py-3 pr-4 text-ink font-medium">{c.name}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{c.department_details?.name || 'N/A'}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{c.duration_years} yrs / {c.total_semesters} sem</td>
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(c)}><FiEdit2 size={16} /></button>
