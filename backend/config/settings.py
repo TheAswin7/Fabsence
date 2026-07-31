@@ -162,7 +162,7 @@ REST_FRAMEWORK = {
     ),
     'EXCEPTION_HANDLER': 'common.exceptions.custom_exception_handler',
     'DEFAULT_PAGINATION_CLASS': 'common.pagination.StandardResultsSetPagination',
-    'PAGE_SIZE': 20,
+    'PAGE_SIZE': 1000,
 }
 
 # Simple JWT Configuration

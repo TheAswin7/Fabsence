@@ -16,7 +16,7 @@ import { loadFaceModels, matchFaces } from '../../services/faceRecognition'
 import toast from 'react-hot-toast'
 import {
   FiCalendar, FiPlus, FiClipboard, FiCheck, FiX, FiDownload,
-  FiUserCheck, FiUserX, FiEye, FiCamera,
+  FiUserCheck, FiUserX, FiEye, FiCamera, FiSearch,
 } from 'react-icons/fi'
 
 export default function Attendance() {
@@ -55,6 +55,7 @@ function FacultyMarking() {
   const [saving, setSaving] = useState(false)
   const [completedSession, setCompletedSession] = useState(null)
   const [faceScanConfig, setFaceScanConfig] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const getSelectedClass = () => {
     if (!selectedSubject) {
@@ -96,12 +97,17 @@ function FacultyMarking() {
     setFaceScanConfig({ ...selectedClass, semester, section })
   }
 
-  const setStatus = (index, status) => {
-    setStudentsToMark(prev => prev.map((item, idx) => (idx === index ? { ...item, status } : item)))
+  const setStatus = (studentId, status) => {
+    setStudentsToMark(prev => prev.map((item) => (item.studentId === studentId ? { ...item, status } : item)))
   }
 
   const presentCount = studentsToMark.filter(s => s.status === 'PRESENT').length
   const absentStudents = studentsToMark.filter(s => s.status === 'ABSENT')
+
+  const filteredStudentsToMark = studentsToMark.filter(s => 
+    s.roll_number?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    s.name?.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const handleSubmitAttendance = async () => {
     setSaving(true)
@@ -195,26 +201,35 @@ function FacultyMarking() {
             <span className="text-danger font-medium">{absentStudents.length} absent</span>
           </p>
 
+          <div className="mb-4">
+            <Input
+              icon={FiSearch}
+              placeholder="Search students by name or roll number..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
           <div className="overflow-x-auto mb-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-ink-soft border-b border-border">
-                  <th className="py-3 font-medium">Roll Number</th>
-                  <th className="py-3 font-medium">Name</th>
+                  <th className="py-3 pr-4 font-medium">Roll Number</th>
+                  <th className="py-3 pr-4 font-medium">Name</th>
                   <th className="py-3 font-medium text-right">Mark</th>
                 </tr>
               </thead>
               <tbody>
-                {studentsToMark.map((s, idx) => (
+                {filteredStudentsToMark.map((s) => (
                   <tr key={s.studentId} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                    <td className="py-3 text-ink font-mono">{s.roll_number}</td>
-                    <td className="py-3 text-ink font-medium">{s.name}</td>
+                    <td className="py-3 pr-4 text-ink font-mono">{s.roll_number}</td>
+                    <td className="py-3 pr-4 text-ink font-medium">{s.name}</td>
                     <td className="py-3">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           aria-label={`Mark ${s.name} present`}
-                          onClick={() => setStatus(idx, 'PRESENT')}
+                          onClick={() => setStatus(s.studentId, 'PRESENT')}
                           className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all ${
                             s.status === 'PRESENT'
                               ? 'bg-success text-white border-success shadow-sm shadow-success/30'
@@ -226,7 +241,7 @@ function FacultyMarking() {
                         <button
                           type="button"
                           aria-label={`Mark ${s.name} absent`}
-                          onClick={() => setStatus(idx, 'ABSENT')}
+                          onClick={() => setStatus(s.studentId, 'ABSENT')}
                           className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all ${
                             s.status === 'ABSENT'
                               ? 'bg-danger text-white border-danger shadow-sm shadow-danger/30'

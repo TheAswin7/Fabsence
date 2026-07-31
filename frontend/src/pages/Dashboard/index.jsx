@@ -1,12 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { FiUsers, FiUserCheck, FiGrid, FiLayers, FiTrendingUp, FiBookOpen, FiCalendar } from 'react-icons/fi'
+import { FiUsers, FiUserCheck, FiGrid, FiLayers, FiTrendingUp, FiBookOpen, FiCalendar, FiSearch } from 'react-icons/fi'
 import { useAuth } from '../../hooks/useAuth'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
 import Alert from '../../components/Alert'
 import Chart from '../../components/Chart'
 import Loader from '../../components/Loader'
+import Modal from '../../components/Modal'
+import Input from '../../components/Input'
 import { useApi } from '../../hooks/useApi'
 import { useCountUp } from '../../hooks/useCountUp'
 import * as studentService from '../../services/studentService'
@@ -144,11 +146,44 @@ function FacultyView() {
   )
   const { data: sessions, loading: sesL } = useApi(attendanceService.listSessions, [], { pollMs: LIVE_POLL_MS })
 
+  const [selectedSessionDetails, setSelectedSessionDetails] = useState(null)
+  const [modalStatusFilter, setModalStatusFilter] = useState('ALL')
+  const [modalSearchQuery, setModalSearchQuery] = useState('')
+
+  const handleCloseModal = () => {
+    setSelectedSessionDetails(null)
+    setModalStatusFilter('ALL')
+    setModalSearchQuery('')
+  }
+
   const assignedSubjects = faculty?.assigned_subjects_details || []
   const recentSessions = (sessions || []).slice(0, 5)
 
+  const filteredRecords = useMemo(() => {
+    if (!selectedSessionDetails?.records) return []
+    return selectedSessionDetails.records
+      .filter(r => {
+        if (modalStatusFilter === 'PRESENT') return r.status === 'PRESENT'
+        if (modalStatusFilter === 'ABSENT') return r.status === 'ABSENT'
+        return true
+      })
+      .filter(r => {
+        if (!modalSearchQuery) return true
+        const query = modalSearchQuery.toLowerCase()
+        return (
+          r.student_details?.roll_number?.toLowerCase().includes(query) ||
+          r.student_details?.user_details?.name?.toLowerCase().includes(query)
+        )
+      })
+      .sort((a, b) => {
+        const rollA = a.student_details?.roll_number || ''
+        const rollB = b.student_details?.roll_number || ''
+        return rollA.localeCompare(rollB, undefined, { numeric: true, sensitivity: 'base' })
+      })
+  }, [selectedSessionDetails, modalStatusFilter, modalSearchQuery])
+
   return (
-    <div className="space-y-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       <Card title="My Subjects">
         {fL ? (
           <div className="flex justify-center py-8"><Loader /></div>
@@ -180,7 +215,11 @@ function FacultyView() {
         ) : (
           <div className="space-y-3">
             {recentSessions.map(s => (
-              <div key={s.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border">
+              <div
+                key={s.id}
+                onClick={() => setSelectedSessionDetails(s)}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border cursor-pointer hover:bg-cream-soft/50 hover:border-success/30 transition-all"
+              >
                 <div className="w-9 h-9 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0">
                   <FiCalendar size={16} />
                 </div>
@@ -193,6 +232,95 @@ function FacultyView() {
           </div>
         )}
       </Card>
+
+      <Modal
+        open={!!selectedSessionDetails}
+        onClose={handleCloseModal}
+        title={`${selectedSessionDetails?.subject_details?.name || ''} — Session ${selectedSessionDetails?.session_number || ''}`}
+      >
+        {selectedSessionDetails && (
+          <div className="space-y-4">
+            <div className="text-sm text-ink-soft space-y-1">
+              <p><strong>Date:</strong> {selectedSessionDetails.session_date}</p>
+              <p><strong>Class:</strong> Semester {selectedSessionDetails.semester} (Section {selectedSessionDetails.section})</p>
+              <p>
+                <strong>Stats:</strong>{' '}
+                <span className="text-success font-medium">
+                  {selectedSessionDetails.records?.filter(r => r.status === 'PRESENT').length} Present
+                </span>
+                {' · '}
+                <span className="text-danger font-medium">
+                  {selectedSessionDetails.records?.filter(r => r.status === 'ABSENT').length} Absent
+                </span>
+              </p>
+            </div>
+
+            <div className="border-t border-border pt-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm font-semibold">Student Attendance List</p>
+                <div className="flex gap-1.5 bg-cream-soft/50 p-1 rounded-lg">
+                  <button
+                    onClick={() => setModalStatusFilter('ALL')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                      modalStatusFilter === 'ALL'
+                        ? 'bg-blue text-white shadow-sm'
+                        : 'text-ink-soft hover:bg-cream-soft'
+                    }`}
+                  >
+                    All ({selectedSessionDetails.records?.length || 0})
+                  </button>
+                  <button
+                    onClick={() => setModalStatusFilter('PRESENT')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                      modalStatusFilter === 'PRESENT'
+                        ? 'bg-success text-white shadow-sm'
+                        : 'text-ink-soft hover:bg-cream-soft'
+                    }`}
+                  >
+                    Present ({selectedSessionDetails.records?.filter(r => r.status === 'PRESENT').length || 0})
+                  </button>
+                  <button
+                    onClick={() => setModalStatusFilter('ABSENT')}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
+                      modalStatusFilter === 'ABSENT'
+                        ? 'bg-danger text-white shadow-sm'
+                        : 'text-ink-soft hover:bg-cream-soft'
+                    }`}
+                  >
+                    Absent ({selectedSessionDetails.records?.filter(r => r.status === 'ABSENT').length || 0})
+                  </button>
+                </div>
+              </div>
+
+              <Input
+                icon={FiSearch}
+                placeholder="Search students in this session..."
+                value={modalSearchQuery}
+                onChange={(e) => setModalSearchQuery(e.target.value)}
+              />
+
+              <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                {filteredRecords.map((r) => (
+                  <div key={r.id} className="flex items-center justify-between p-2.5 rounded-lg border border-border bg-cream-soft/20 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs text-ink-soft">{r.student_details?.roll_number}</span>
+                      <span className="font-medium text-ink">{r.student_details?.user_details?.name}</span>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      r.status === 'PRESENT' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
+                    }`}>
+                      {r.status}
+                    </span>
+                  </div>
+                ))}
+                {filteredRecords.length === 0 && (
+                  <p className="text-xs text-ink-soft italic text-center py-4">No student records match filters.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { FiPlus, FiEdit2, FiTrash2, FiUsers, FiUnlock, FiSlash, FiCamera } from 'react-icons/fi'
+import { FiPlus, FiEdit2, FiTrash2, FiUsers, FiUnlock, FiSlash, FiCamera, FiSearch } from 'react-icons/fi'
 import { getErrorMessage } from '../../utils/errors'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
@@ -21,8 +21,20 @@ export default function Students() {
   const { data: departments } = useApi(departmentService.listDepartments)
   const { data: courses } = useApi(courseService.listCourses)
 
+  const [searchQuery, setSearchQuery] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+
+  const filteredStudents = students?.filter((s) => {
+    const query = searchQuery.toLowerCase()
+    return (
+      s.roll_number?.toLowerCase().includes(query) ||
+      s.user_details?.name?.toLowerCase().includes(query) ||
+      s.user_details?.email?.toLowerCase().includes(query) ||
+      (s.department_details?.name || '').toLowerCase().includes(query) ||
+      (s.course_details?.name || '').toLowerCase().includes(query)
+    )
+  })
   const [faceStudent, setFaceStudent] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
@@ -112,24 +124,37 @@ export default function Students() {
         icon={FiUsers}
         action={<Button onClick={openAdd}><FiPlus size={16} /> Add Student</Button>}
       >
-        <Table loading={loading} error={error} empty={students && students.length === 0} emptyMessage="No students yet — add the first one.">
+        <div className="mb-4">
+          <Input
+            icon={FiSearch}
+            placeholder="Search students by name, roll number, department, or course..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <Table 
+          loading={loading} 
+          error={error} 
+          empty={filteredStudents && filteredStudents.length === 0} 
+          emptyMessage={searchQuery ? "No matching students found." : "No students yet — add the first one."}
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
-                <th className="py-3 font-medium">Roll No</th>
-                <th className="py-3 font-medium">Name</th>
-                <th className="py-3 font-medium">Email</th>
-                <th className="py-3 font-medium">Department</th>
-                <th className="py-3 font-medium">Course</th>
-                <th className="py-3 font-medium">Semester / Sec</th>
+                <th className="py-3 pr-4 font-medium">Roll No</th>
+                <th className="py-3 pr-4 font-medium">Name</th>
+                <th className="py-3 pr-4 font-medium">Email</th>
+                <th className="py-3 pr-4 font-medium">Department</th>
+                <th className="py-3 pr-4 font-medium">Course</th>
+                <th className="py-3 pr-4 font-medium">Semester / Sec</th>
                 <th className="py-3 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {students?.map((s) => (
+              {filteredStudents?.map((s) => (
                 <tr key={s.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 text-ink font-mono">{s.roll_number}</td>
-                  <td className="py-3 text-ink font-medium">
+                  <td className="py-3 pr-4 text-ink font-mono">{s.roll_number}</td>
+                  <td className="py-3 pr-4 text-ink font-medium">
                     <div className="flex items-center gap-2">
                       {s.user_details?.name}
                       {s.has_face_profile && (
@@ -144,10 +169,10 @@ export default function Students() {
                       )}
                     </div>
                   </td>
-                  <td className="py-3 text-ink-soft">{s.user_details?.email}</td>
-                  <td className="py-3 text-ink-soft">{s.department_details?.name || 'N/A'}</td>
-                  <td className="py-3 text-ink-soft">{s.course_details?.name || 'N/A'}</td>
-                  <td className="py-3 text-ink-soft">Sem {s.semester} (Sec {s.section})</td>
+                  <td className="py-3 pr-4 text-ink-soft">{s.user_details?.email}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{s.department_details?.name || 'N/A'}</td>
+                  <td className="py-3 pr-4 text-ink-soft">{s.course_details?.name || 'N/A'}</td>
+                  <td className="py-3 pr-4 text-ink-soft">Sem {s.semester} (Sec {s.section})</td>
                   <td className="py-3">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
                       {s.is_blocked && (
