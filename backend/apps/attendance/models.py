@@ -1,4 +1,5 @@
 import uuid
+from django.conf import settings
 from django.db import models
 # pyrefly: ignore [missing-import]
 from apps.academics.models import Subject, Faculty, Course, Student
@@ -43,3 +44,24 @@ class AttendanceRecord(models.Model):
 
     def __str__(self):
         return f"{self.student.roll_number} - {self.status}"
+
+
+class StudentFaceProfile(models.Model):
+    """A consented face template used only to suggest attendance.
+
+    We intentionally keep a numerical template rather than the original photo.
+    A teacher still reviews the suggested marks before an attendance session is
+    saved.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
+    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name='face_profile')
+    descriptor = models.JSONField()
+    consented_at = models.DateTimeField()
+    enrolled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Face profile for {self.student.roll_number}"

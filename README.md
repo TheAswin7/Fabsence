@@ -19,6 +19,9 @@ attendance records.
 - Role-based dashboards and route protection
 - Attendance sessions and records, with configurable low-attendance
   thresholds
+- Consent-based face attendance: administrators enroll a face template from a
+  local photo, then faculty can scan the selected class and review every
+  suggested mark before saving it
 - Reports (PDF/Excel export via ReportLab and openpyxl, plus a matplotlib
   attendance-trend chart embedded in both the Reports page and the PDF)
 - Forgot-password flow: emails a one-time code, verified server-side, to
@@ -85,6 +88,22 @@ npm run lint
 
 CI runs both suites (plus a frontend production build) on every push and
 pull request against `main` — see [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+## Face attendance
+
+1. An **admin** opens **Students**, clicks the camera icon for a student, uses
+   a clear front-facing photo, and records the student's consent.
+2. A **faculty** member opens **Attendance**, selects their subject and class,
+   then chooses **Scan faces for attendance**.
+3. The browser matches only the consented profiles for that selected class.
+   The faculty member reviews and can correct the suggested present/absent
+   marks before submitting the attendance session.
+
+The original enrollment photo and camera frames remain in the browser. The
+server stores a face template, which is still sensitive biometric data. Use
+HTTPS, obtain any required consent, restrict admin/faculty access, define a
+retention/deletion policy, and keep manual attendance available for students
+who do not enrol or cannot be confidently matched.
 
 ## Environment variables
 

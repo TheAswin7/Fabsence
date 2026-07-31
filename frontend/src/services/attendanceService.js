@@ -11,6 +11,13 @@ export const deleteSession = (id) => api.delete(`/attendance/sessions/${id}/`)
 // Editing a single student's status/remarks on an already-created session
 export const updateRecord = (id, payload) => api.put(`/attendance/records/${id}`, payload).then(res => res.data)
 
+// Face templates are enrolled by an admin and matched in the faculty's browser.
+// The original enrollment photo is never sent to, or stored by, the API.
+export const enrollFaceProfile = (studentId, payload) => api.put(`/attendance/students/${studentId}/face-profile`, payload).then(res => res.data)
+export const deleteFaceProfile = (studentId) => api.delete(`/attendance/students/${studentId}/face-profile`)
+export const getFaceRoster = (params) => api.get('/attendance/face-roster', { params }).then(res => res.data)
+export const analyzeFace = (payload) => api.post('/attendance/analyze-face', payload).then(res => res.data)
+
 // Per-student attendance summary (admin, faculty, or the student themselves)
 export const getStudentSummary = (studentId) => api.get(`/attendance/student/${studentId}`).then(res => res.data)
 

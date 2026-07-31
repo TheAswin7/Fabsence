@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { FiPlus, FiEdit2, FiTrash2, FiUsers, FiUnlock, FiSlash } from 'react-icons/fi'
+import { FiPlus, FiEdit2, FiTrash2, FiUsers, FiUnlock, FiSlash, FiCamera } from 'react-icons/fi'
 import { getErrorMessage } from '../../utils/errors'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import Card from '../../components/Card'
@@ -14,6 +14,7 @@ import * as studentService from '../../services/studentService'
 import * as departmentService from '../../services/departmentService'
 import * as courseService from '../../services/courseService'
 import toast from 'react-hot-toast'
+import FaceEnrollment from '../../components/FaceEnrollment'
 
 export default function Students() {
   const { data: students, loading, error, reload } = useApi(studentService.listStudents)
@@ -22,6 +23,7 @@ export default function Students() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [faceStudent, setFaceStudent] = useState(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
 
   const openAdd = () => {
@@ -130,6 +132,11 @@ export default function Students() {
                   <td className="py-3 text-ink font-medium">
                     <div className="flex items-center gap-2">
                       {s.user_details?.name}
+                      {s.has_face_profile && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          <FiCamera size={10} /> Face Enrolled
+                        </span>
+                      )}
                       {s.is_blocked && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-danger/15 text-danger">
                           <FiSlash size={10} /> Blocked
@@ -147,6 +154,9 @@ export default function Students() {
                         <button className="hover:text-success transition-colors" onClick={() => handleUnblock(s.id)} title="Restore access"><FiUnlock size={16} /></button>
                       )}
                       <button className="hover:text-ink transition-colors" onClick={() => openEdit(s)}><FiEdit2 size={16} /></button>
+                      <button className="hover:text-blue transition-colors" onClick={() => setFaceStudent(s)} title={s.has_face_profile ? 'Replace face profile' : 'Enroll face profile'}>
+                        <FiCamera size={16} />
+                      </button>
                       <button className="hover:text-danger transition-colors" onClick={() => handleDelete(s.id)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
@@ -156,6 +166,16 @@ export default function Students() {
           </table>
         </Table>
       </Card>
+
+      <FaceEnrollment
+        student={faceStudent}
+        onClose={() => setFaceStudent(null)}
+        onSaved={() => {
+          toast.success('Face profile enrolled')
+          setFaceStudent(null)
+          reload()
+        }}
+      />
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Student' : 'Add Student'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

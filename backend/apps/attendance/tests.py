@@ -2,7 +2,7 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 from apps.accounts.models import User
 from apps.academics.models import Department, Course, Subject, Student, Faculty, FacultySubject
-from apps.attendance.models import AttendanceSession, AttendanceRecord
+from apps.attendance.models import AttendanceSession, AttendanceRecord, StudentFaceProfile
 from common.test_utils import create_org, create_user
 
 
@@ -230,3 +230,96 @@ class StudentAttendanceSummaryTests(TestCase):
     def test_student_can_view_own_summary(self):
         response = self.client.get(f'/api/v1/attendance/student/{self.student.id}')
         self.assertEqual(response.status_code, 200)
+
+
+class FaceAttendanceTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.org = create_org()
+        self.dept = Department.objects.create(organization=self.org, name='CS', code='CS')
+        self.course = Course.objects.create(
+            organization=self.org, department=self.dept, name='B.Tech', code='BT',
+            duration_years=4, total_semesters=8,
+        )
+        self.subject = Subject.objects.create(
+            organization=self.org, department=self.dept, course=self.course,
+            name='Data Structures', code='DS', semester=1,
+        )
+        self.admin = create_user(self.org, 'admin@example.com', role=User.Role.ADMIN)
+        faculty_user = create_user(self.org, 'faculty@example.com', role=User.Role.FACULTY)
+        self.faculty = Faculty.objects.create(
+            organization=self.org, user=faculty_user, department=self.dept, employee_code='F-01',
+        )
+        FacultySubject.objects.create(
+            organization=self.org, faculty=self.faculty, subject=self.subject, academic_year='2026-27',
+        )
+        student_user = create_user(self.org, 'student@example.com', role=User.Role.STUDENT)
+        self.student = Student.objects.create(
+            organization=self.org, user=student_user, department=self.dept, course=self.course,
+            roll_number='CS-01', semester=1, section='A', admission_year=2026,
+        )
+
+    def test_admin_can_enroll_a_consented_template_and_faculty_gets_class_roster(self):
+        self.client.force_authenticate(user=self.admin)
+        descriptor = [0.01] * 128
+        response = self.client.put(
+            f'/api/v1/attendance/students/{self.student.id}/face-profile',
+            {'descriptor': descriptor, 'consent': True},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(StudentFaceProfile.objects.filter(student=self.student).exists())
+
+        self.client.force_authenticate(user=self.faculty.user)
+        response = self.client.get('/api/v1/attendance/face-roster', {
+            'subject': str(self.subject.id),
+            'course': str(self.course.id),
+            'semester': 1,
+            'section': 'A',
+        })
+        self.assertEqual(response.status_code, 200)
+        roster = response.data['data']
+        self.assertEqual(len(roster), 1)
+        self.assertEqual(roster[0]['studentId'], str(self.student.id))
+        self.assertEqual(roster[0]['descriptor'], descriptor)
+
+    def test_enrollment_requires_recorded_consent(self):
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.put(
+            f'/api/v1/attendance/students/{self.student.id}/face-profile',
+            {'descriptor': [0.01] * 128, 'consent': False},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_yolo_face_analysis_matching(self):
+        # Enroll test student descriptor
+        descriptor = [0.05] * 128
+        StudentFaceProfile.objects.create(
+            organization=self.org,
+            student=self.student,
+            descriptor=descriptor,
+            consented_at=self.student.created_at,
+            enrolled_by=self.admin,
+        )
+
+        self.client.force_authenticate(user=self.faculty.user)
+        payload = {
+            'subjectId': str(self.subject.id),
+            'courseId': str(self.course.id),
+            'semester': 1,
+            'section': 'A',
+            'detections': [
+                {'bbox': [10, 10, 80, 80], 'confidence': 0.99, 'descriptor': [0.05] * 128}, # exact match
+                {'bbox': [100, 100, 80, 80], 'confidence': 0.95, 'descriptor': [0.99] * 128}, # unmatched
+            ],
+        }
+        response = self.client.post('/api/v1/attendance/analyze-face', payload, format='json')
+        self.assertEqual(response.status_code, 200)
+        res_data = response.data['data']
+        self.assertEqual(res_data['totalFacesDetected'], 2)
+        self.assertEqual(res_data['totalRecognized'], 1)
+        self.assertIn(str(self.student.id), res_data['recognizedStudentIds'])
+        self.assertTrue(res_data['detections'][0]['isMatched'])
+        self.assertFalse(res_data['detections'][1]['isMatched'])
+

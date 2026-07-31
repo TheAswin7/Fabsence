@@ -31,12 +31,16 @@ class StudentSerializer(OrgScopedFKValidationMixin, serializers.ModelSerializer)
     user_details = UserSummarySerializer(source='user', read_only=True)
     department_details = DepartmentSerializer(source='department', read_only=True)
     course_details = CourseSerializer(source='course', read_only=True)
+    has_face_profile = serializers.SerializerMethodField()
     org_scoped_fk_fields = ('department', 'course')
 
     class Meta:
         model = Student
         fields = '__all__'
         read_only_fields = ('organization', 'user')
+
+    def get_has_face_profile(self, obj):
+        return getattr(obj, 'face_profile', None) is not None
 
 class FacultySubjectSerializer(serializers.ModelSerializer):
     subject_details = SubjectSerializer(source='subject', read_only=True)
