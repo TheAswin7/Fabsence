@@ -80,6 +80,11 @@ class BaseReportView(APIView):
                 "percentage": round(percentage, 2)
             })
             
+        import re
+        def natural_sort_key(s):
+            return [int(text) if text.isdigit() else text.lower() for text in re.split(r'(\d+)', s or '')]
+
+        result.sort(key=lambda x: natural_sort_key(x['rollNumber']))
         return result
 
     def get_trend_data(self, request, months=6):

@@ -10,6 +10,7 @@ import Loader from '../../components/Loader'
 import Modal from '../../components/Modal'
 import Input from '../../components/Input'
 import { useApi } from '../../hooks/useApi'
+import toast from 'react-hot-toast'
 import { useCountUp } from '../../hooks/useCountUp'
 import * as studentService from '../../services/studentService'
 import * as facultyService from '../../services/facultyService'
@@ -144,11 +145,33 @@ function FacultyView() {
     () => user?.faculty_profile_id ? facultyService.getFaculty(user.faculty_profile_id) : Promise.resolve(null),
     [user?.faculty_profile_id]
   )
-  const { data: sessions, loading: sesL } = useApi(attendanceService.listSessions, [], { pollMs: LIVE_POLL_MS })
+  const { data: sessions, loading: sesL, reload: reloadSessions } = useApi(attendanceService.listSessions, [], { pollMs: LIVE_POLL_MS })
 
   const [selectedSessionDetails, setSelectedSessionDetails] = useState(null)
   const [modalStatusFilter, setModalStatusFilter] = useState('ALL')
   const [modalSearchQuery, setModalSearchQuery] = useState('')
+
+  const handleStatusChange = async (recordId, newStatus) => {
+    try {
+      await attendanceService.updateRecord(recordId, { status: newStatus })
+      
+      setSelectedSessionDetails(prev => {
+        if (!prev) return prev
+        const updatedRecords = prev.records.map(r => {
+          if (r.id === recordId) {
+            return { ...r, status: newStatus }
+          }
+          return r
+        })
+        return { ...prev, records: updatedRecords }
+      })
+
+      reloadSessions()
+      toast.success('Attendance updated successfully!')
+    } catch (err) {
+      toast.error('Failed to update attendance record.')
+    }
+  }
 
   const handleCloseModal = () => {
     setSelectedSessionDetails(null)
@@ -306,11 +329,24 @@ function FacultyView() {
                       <span className="font-mono text-xs text-ink-soft">{r.student_details?.roll_number}</span>
                       <span className="font-medium text-ink">{r.student_details?.user_details?.name}</span>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                      r.status === 'PRESENT' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
-                    }`}>
-                      {r.status}
-                    </span>
+                    <select
+                      value={r.status}
+                      onChange={(e) => handleStatusChange(r.id, e.target.value)}
+                      className={`px-2 py-1 rounded-lg text-xs font-semibold border border-transparent transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue ${
+                        r.status === 'PRESENT'
+                          ? 'bg-success/15 text-success border-success/30'
+                          : r.status === 'ABSENT'
+                          ? 'bg-danger/15 text-danger border-danger/30'
+                          : r.status === 'LATE'
+                          ? 'bg-warning/15 text-warning border-warning/30'
+                          : 'bg-blue/15 text-blue border-blue/30'
+                      }`}
+                    >
+                      <option value="PRESENT" className="bg-white text-success font-medium">PRESENT</option>
+                      <option value="ABSENT" className="bg-white text-danger font-medium">ABSENT</option>
+                      <option value="LATE" className="bg-white text-warning font-medium">LATE</option>
+                      <option value="EXCUSED" className="bg-white text-blue font-medium">EXCUSED</option>
+                    </select>
                   </div>
                 ))}
                 {filteredRecords.length === 0 && (
