@@ -62,7 +62,11 @@ export default function Departments() {
       <Card
         title={`Departments${departments ? ` (${departments.length})` : ''}`}
         icon={FiGrid}
-        action={<Button onClick={openAdd}><FiPlus size={16} /> Add Department</Button>}
+        action={
+          <Button onClick={openAdd} className="hidden md:inline-flex">
+            <FiPlus size={16} /> Add Department
+          </Button>
+        }
       >
         <div className="mb-4">
           <Input
@@ -81,20 +85,20 @@ export default function Departments() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
-                <th className="py-2 pr-4 font-medium">Code</th>
-                <th className="py-2 pr-4 font-medium">Name</th>
-                <th className="py-2 font-medium text-right">Actions</th>
+                <th className="py-2 pr-4 font-medium whitespace-nowrap">Code</th>
+                <th className="py-2 pr-4 font-medium min-w-[140px]">Name</th>
+                <th className="py-2 font-medium text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredDepartments?.map((d) => (
                 <tr key={d.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 pr-4 text-ink-soft">{d.code}</td>
-                  <td className="py-3 pr-4 text-ink font-medium">{d.name}</td>
-                  <td className="py-3">
+                  <td className="py-3 pr-4 text-ink-soft font-mono text-xs sm:text-sm whitespace-nowrap">{d.code}</td>
+                  <td className="py-3 pr-4 text-ink font-medium break-words">{d.name}</td>
+                  <td className="py-3 whitespace-nowrap">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
-                      <button className="hover:text-ink transition-colors" onClick={() => openEdit(d)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(d.id)}><FiTrash2 size={16} /></button>
+                      <button className="p-1.5 hover:text-ink transition-colors" title="Edit" onClick={() => openEdit(d)}><FiEdit2 size={16} /></button>
+                      <button className="p-1.5 hover:text-danger transition-colors" title="Delete" onClick={() => handleDelete(d.id)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -103,6 +107,16 @@ export default function Departments() {
           </table>
         </Table>
       </Card>
+
+      {/* Compact Floating '+' Button on Mobile Only */}
+      <button
+        onClick={openAdd}
+        className="md:hidden fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-blue to-blue-dark text-white flex items-center justify-center shadow-2xl shadow-blue/40 hover:scale-105 active:scale-95 transition-all"
+        title="Add Department"
+        aria-label="Add Department"
+      >
+        <FiPlus size={24} />
+      </button>
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Department' : 'Add Department'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
