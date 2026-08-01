@@ -11,6 +11,8 @@ import { useTheme } from '../../context/ThemeContext'
 import { useNotifications } from '../../context/NotificationContext'
 import { getRoleTheme } from '../../utils/roleTheme'
 
+import LogoutModal from '../LogoutModal'
+
 const navByRole = {
   admin: [
     { to: '/admin', label: 'Dashboard', icon: FiHome, end: true },
@@ -48,15 +50,30 @@ export default function Navbar({ title }) {
   const { unreadCount } = useNotifications()
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const role = user?.role?.toLowerCase()
   const roleTheme = getRoleTheme(role)
   const RoleIcon = roleTheme.icon
   const items = navByRole[role] || []
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
+  const handleLogoutClick = () => {
+    setMobileMenuOpen(false)
+    setShowLogoutModal(true)
+  }
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true)
+    try {
+      await logout()
+      setShowLogoutModal(false)
+      navigate('/login')
+    } catch (error) {
+      console.error('Logout failed:', error)
+    } finally {
+      setIsLoggingOut(false)
+    }
   }
 
   return (
@@ -110,7 +127,7 @@ export default function Navbar({ title }) {
                 {roleTheme.label}
               </span>
             </div>
-            <button onClick={handleLogout} className="text-ink-soft hover:text-danger transition p-1.5 rounded-lg ml-1" title="Logout">
+            <button onClick={handleLogoutClick} className="text-ink-soft hover:text-danger transition p-1.5 rounded-lg ml-1" title="Logout">
               <FiLogOut size={18} />
             </button>
           </div>
@@ -177,7 +194,7 @@ export default function Navbar({ title }) {
 
               <div className="pt-4 border-t border-border mt-4">
                 <button
-                  onClick={handleLogout}
+                  onClick={handleLogoutClick}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-danger hover:bg-danger/10 w-full transition-colors"
                 >
                   <FiLogOut size={18} />
@@ -188,6 +205,14 @@ export default function Navbar({ title }) {
           </>
         )}
       </AnimatePresence>
+
+      {/* Global Logout Confirmation Modal */}
+      <LogoutModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+        isLoggingOut={isLoggingOut}
+      />
     </>
   )
 }
