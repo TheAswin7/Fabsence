@@ -87,7 +87,11 @@ export default function Courses() {
       <Card
         title={`Courses${courses ? ` (${courses.length})` : ''}`}
         icon={FiBookOpen}
-        action={<Button onClick={openAdd}><FiPlus size={16} /> Add Course</Button>}
+        action={
+          <Button onClick={openAdd} className="hidden md:inline-flex">
+            <FiPlus size={16} /> Add Course
+          </Button>
+        }
       >
         <div className="mb-4">
           <Input
@@ -106,24 +110,24 @@ export default function Courses() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-ink-soft border-b border-border">
-                <th className="py-3 pr-4 font-medium">Code</th>
-                <th className="py-3 pr-4 font-medium">Name</th>
-                <th className="py-3 pr-4 font-medium">Department</th>
-                <th className="py-3 pr-4 font-medium">Duration</th>
-                <th className="py-3 font-medium text-right">Actions</th>
+                <th className="py-3 pr-4 font-medium whitespace-nowrap">Code</th>
+                <th className="py-3 pr-4 font-medium min-w-[140px]">Name</th>
+                <th className="py-3 pr-4 font-medium min-w-[130px]">Department</th>
+                <th className="py-3 pr-4 font-medium whitespace-nowrap">Duration</th>
+                <th className="py-3 font-medium text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredCourses?.map((c) => (
                 <tr key={c.id} className="border-b border-border last:border-0 hover:bg-cream-soft/50 transition-colors">
-                  <td className="py-3 pr-4 text-ink font-mono">{c.code}</td>
-                  <td className="py-3 pr-4 text-ink font-medium">{c.name}</td>
-                  <td className="py-3 pr-4 text-ink-soft">{c.department_details?.name || 'N/A'}</td>
-                  <td className="py-3 pr-4 text-ink-soft">{c.duration_years} yrs / {c.total_semesters} sem</td>
-                  <td className="py-3">
+                  <td className="py-3 pr-4 text-ink font-mono text-xs sm:text-sm whitespace-nowrap">{c.code}</td>
+                  <td className="py-3 pr-4 text-ink font-medium break-words">{c.name}</td>
+                  <td className="py-3 pr-4 text-ink-soft break-words">{c.department_details?.name || 'N/A'}</td>
+                  <td className="py-3 pr-4 text-ink-soft whitespace-nowrap">{c.duration_years} yrs / {c.total_semesters} sem</td>
+                  <td className="py-3 whitespace-nowrap">
                     <div className="flex items-center justify-end gap-3 text-ink-soft">
-                      <button className="hover:text-ink transition-colors" onClick={() => openEdit(c)}><FiEdit2 size={16} /></button>
-                      <button className="hover:text-danger transition-colors" onClick={() => handleDelete(c.id)}><FiTrash2 size={16} /></button>
+                      <button className="p-1.5 hover:text-ink transition-colors" title="Edit" onClick={() => openEdit(c)}><FiEdit2 size={16} /></button>
+                      <button className="p-1.5 hover:text-danger transition-colors" title="Delete" onClick={() => handleDelete(c.id)}><FiTrash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -132,6 +136,16 @@ export default function Courses() {
           </table>
         </Table>
       </Card>
+
+      {/* Compact Floating '+' Button on Mobile Only */}
+      <button
+        onClick={openAdd}
+        className="md:hidden fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-gradient-to-r from-blue to-blue-dark text-white flex items-center justify-center shadow-2xl shadow-blue/40 hover:scale-105 active:scale-95 transition-all"
+        title="Add Course"
+        aria-label="Add Course"
+      >
+        <FiPlus size={24} />
+      </button>
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Course' : 'Add Course'}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
