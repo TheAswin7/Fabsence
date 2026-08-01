@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import logoImage from '../../assets/images/logo.png'
 
-import classroomScanImage from '../../assets/images/classroom_face_scan_demo.png'
+import classroomScanImage from '../../assets/images/classroom_scan_clean.png'
 import dashboardPreviewImage from '../../assets/images/ai_attendance_dashboard_preview.png'
 import laptopDashboardImage from '../../assets/images/fabsence_dashboard_laptop.png'
 import multiDeviceMockupImage from '../../assets/images/fabsence_multi_device_mockup.png'
@@ -21,123 +21,150 @@ import multiDeviceMockupImage from '../../assets/images/fabsence_multi_device_mo
 function StyleInjector() {
   return (
     <style dangerouslySetInnerHTML={{ __html: `
+      /* ── Laser scan sweep ── */
       @keyframes laser-scan {
-        0%   { top: 0%;   opacity: 0.8; }
-        50%  { opacity: 1; }
-        100% { top: 100%; opacity: 0.8; }
+        0%   { top: 0%;   opacity: 0.9; }
+        48%  { opacity: 1; }
+        100% { top: 100%; opacity: 0.9; }
       }
+      /* ── Scanner corner march ── */
+      @keyframes corner-march {
+        0%,100% { opacity: 1; } 50% { opacity: 0.45; }
+      }
+      /* ── Background orb float ── */
       @keyframes float-orb {
         0%, 100% { transform: translateY(0px) scale(1); opacity: 0.4; }
         50%       { transform: translateY(-22px) scale(1.1); opacity: 0.75; }
       }
+      /* ── Revolving gradient text ── */
       @keyframes fabsence-glow-revolve {
         0%   { background-position: 0% 50%; }
         50%  { background-position: 100% 50%; }
         100% { background-position: 0% 50%; }
       }
+      /* ── Button ambient pulse ── */
       @keyframes btn-pulse {
         0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
-        50%       { box-shadow: 0 0 28px 8px rgba(37,99,235,0.6); }
+        50%       { box-shadow: 0 0 28px 8px rgba(37,99,235,0.55); }
       }
+      /* ── Bar chart fluctuations ── */
       @keyframes bar-fluctuate-1 {
-        0%, 100% { transform: scaleY(1); }
-        50%      { transform: scaleY(1.06); }
+        0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.07); }
       }
       @keyframes bar-fluctuate-2 {
-        0%, 100% { transform: scaleY(1); }
-        50%      { transform: scaleY(0.94); }
+        0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.93); }
       }
+      /* ── Face reticle energy pulse ── */
       @keyframes reticle-pulse {
-        0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.6), inset 0 0 15px rgba(56, 189, 248, 0.3); }
-        50%      { box-shadow: 0 0 30px rgba(56, 189, 248, 0.9), inset 0 0 25px rgba(56, 189, 248, 0.5); }
+        0%, 100% { box-shadow: 0 0 12px rgba(56,189,248,0.55), inset 0 0 12px rgba(56,189,248,0.25); border-color: rgba(56,189,248,0.8); }
+        50%      { box-shadow: 0 0 28px rgba(56,189,248,1),    inset 0 0 22px rgba(56,189,248,0.5);  border-color: rgba(147,197,253,1); }
+      }
+      /* ── Card ambient energy ripple ── */
+      @keyframes card-energy {
+        0%   { opacity: 0.5; transform: scale(1); }
+        50%  { opacity: 0.85; transform: scale(1.04); }
+        100% { opacity: 0.5; transform: scale(1); }
+      }
+      /* ── Blue neon light trail pulse ── */
+      @keyframes trail-pulse {
+        0%, 100% { opacity: 0.25; transform: scaleX(0.8); }
+        50%      { opacity: 0.7;  transform: scaleX(1.1); }
       }
 
       .animate-bar-1 { animation: bar-fluctuate-1 3.5s ease-in-out infinite; transform-origin: bottom; }
       .animate-bar-2 { animation: bar-fluctuate-2 4.2s ease-in-out infinite; transform-origin: bottom; }
 
-      /* Glowing revolving gradient text for "Fabsence" */
+      /* ━━━ FABSENCE GLOW TEXT ━━━ */
       .fabsence-glow-text {
-        background: linear-gradient(
-          270deg,
-          #1e40af, #2563eb, #3b82f6, #60a5fa, #93c5fd, #3b82f6, #2563eb, #1e40af
-        );
+        background: linear-gradient(270deg, #1e40af,#2563eb,#3b82f6,#60a5fa,#93c5fd,#3b82f6,#2563eb,#1e40af);
         background-size: 400% 400%;
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
         animation: fabsence-glow-revolve 4s ease infinite;
-        filter: drop-shadow(0 0 14px rgba(96,165,250,0.6));
+        filter: drop-shadow(0 0 16px rgba(96,165,250,0.65));
       }
 
-      /* Premium Futuristic Blue Neon Glow Wrapper */
+      /* ━━━ PREMIUM CARD GLOW SYSTEM ━━━ */
+      /* Base wrapper — positions the ambient layers */
       .card-glow-wrap {
         position: relative;
         isolation: isolate;
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        transition: transform 0.65s cubic-bezier(0.16,1,0.3,1), filter 0.65s ease;
       }
+      /* Layer 1: wide soft ambient halo */
       .card-glow-wrap::before {
         content: '';
         position: absolute;
-        inset: -6px;
+        inset: -10px;
         border-radius: inherit;
-        background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.35) 0%, rgba(96, 165, 250, 0.15) 50%, transparent 75%);
+        background: radial-gradient(ellipse at 50% 70%,
+          rgba(37,99,235,0.3) 0%,
+          rgba(59,130,246,0.15) 40%,
+          transparent 72%
+        );
         z-index: -2;
-        opacity: 0.6;
-        filter: blur(20px);
-        transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s ease;
+        opacity: 0.55;
+        filter: blur(24px);
+        transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s cubic-bezier(0.16,1,0.3,1);
         pointer-events: none;
+        animation: card-energy 5s ease-in-out infinite;
       }
-      /* Subtle Blue Light Trail Underneath */
+      /* Layer 2: neon blue bottom light trail */
       .card-glow-wrap::after {
         content: '';
         position: absolute;
-        bottom: -5px;
-        left: 12%;
-        right: 12%;
-        height: 8px;
+        bottom: -6px;
+        left: 14%;
+        right: 14%;
+        height: 10px;
         border-radius: 9999px;
-        background: linear-gradient(90deg, transparent, #3b82f6, #60a5fa, #2563eb, transparent);
-        filter: blur(10px);
-        opacity: 0.3;
+        background: linear-gradient(90deg, transparent, #2563eb, #60a5fa, #3b82f6, transparent);
+        filter: blur(12px);
+        opacity: 0.28;
         z-index: -1;
-        transition: opacity 0.4s ease, transform 0.4s ease;
+        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16,1,0.3,1);
         pointer-events: none;
+        animation: trail-pulse 4s ease-in-out infinite;
       }
+      /* Hover: lift + intensify glow */
       .card-glow-wrap:hover {
-        transform: translateY(-7px) scale(1.02);
+        transform: translateY(-9px) scale(1.015);
+        filter: drop-shadow(0 16px 32px rgba(37,99,235,0.18));
       }
       .card-glow-wrap:hover::before {
         opacity: 1;
-        filter: blur(28px);
-        transform: scale(1.03);
+        filter: blur(32px);
+        transform: scale(1.06);
+        animation-play-state: paused;
       }
       .card-glow-wrap:hover::after {
-        opacity: 0.95;
-        transform: scaleX(1.12);
+        opacity: 0.9;
+        transform: scaleX(1.18);
+        animation-play-state: paused;
       }
 
-      /* Button perpetual moving pulse glow */
+      /* ━━━ BUTTON GLOW ━━━ */
       .btn-glow {
         animation: btn-pulse 2.4s ease-in-out infinite;
-        transition: all 0.3s ease;
+        transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
       }
-      .btn-glow:hover {
-        transform: translateY(-2px) scale(1.03);
-      }
+      .btn-glow:hover { transform: translateY(-3px) scale(1.04); }
 
+      /* ━━━ GLASS VARIANTS ━━━ */
       .glass-card {
-        background: rgba(255, 255, 255, 0.88);
+        background: rgba(255,255,255,0.9);
         backdrop-filter: blur(24px);
         -webkit-backdrop-filter: blur(24px);
-        border: 1px solid rgba(255, 255, 255, 0.95);
-        box-shadow: 0 10px 40px -10px rgba(37, 99, 235, 0.14);
+        border: 1px solid rgba(255,255,255,0.95);
+        box-shadow: 0 8px 32px -8px rgba(37,99,235,0.12), 0 0 0 1px rgba(37,99,235,0.04);
       }
       .glass-blue-panel {
-        background: rgba(15, 23, 42, 0.82);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-        border: 1px solid rgba(59, 130, 246, 0.35);
-        box-shadow: 0 20px 50px -10px rgba(37, 99, 235, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+        background: linear-gradient(135deg, rgba(15,23,42,0.88) 0%, rgba(30,58,138,0.25) 100%);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(59,130,246,0.38);
+        box-shadow: 0 24px 64px -12px rgba(37,99,235,0.35), inset 0 1px 1px rgba(147,197,253,0.12);
       }
       .perspective-1000 { perspective: 1000px; }
       .preserve-3d { transform-style: preserve-3d; }
@@ -668,13 +695,27 @@ function FeaturesSection() {
 /* ─────────────────────────────────────────────────────────────
    FOURTH SCROLL: AI SCANNER DEMO (Sequential Face Recognition)
 ─────────────────────────────────────────────────────────────── */
+// ─── Face positions calibrated for classroom_scan_clean.png ───
+// Image 1024x1024 square, container is ~580px square (aspect-square).
+// No object-cover crop math needed when container is square — image fills exactly.
+// Measured face coordinates directly from the 1024px image:
+// Front row faces are at ~55-75% from top, various horizontal positions.
 const SCANNER_STUDENTS = [
-  { id: 1, name: 'Olivia Carter', gender: 'Female', dept: 'CSE Sem 6', box: { top: '59%', left: '7%', width: '13%', height: '26%' } },
-  { id: 2, name: 'Ethan Parker', gender: 'Male', dept: 'CSE Sem 6', box: { top: '58%', left: '21%', width: '12%', height: '24%' } },
-  { id: 3, name: 'Emma Collins', gender: 'Female', dept: 'ECE Sem 4', box: { top: '58%', left: '32%', width: '12%', height: '24%' } },
-  { id: 4, name: 'Liam Carter', gender: 'Male', dept: 'ME Sem 6', box: { top: '56%', left: '42%', width: '11%', height: '22%' } },
-  { id: 5, name: 'Sophia Walker', gender: 'Female', dept: 'CSE Sem 4', box: { top: '52%', left: '25%', width: '10%', height: '20%' } },
-  { id: 6, name: 'Noah Bennett', gender: 'Male', dept: 'EEE Sem 6', box: { top: '52%', left: '17%', width: '10%', height: '20%' } },
+  // Front row left — Olivia Carter (curly hair woman in gray hoodie)
+  { id: 1, name: 'Olivia Carter',  dept: 'CSE · Sem 6',
+    box: { top: '52%', left: '11.5%', width: '10%', height: '15%' } },
+  // Front row center-left — Ethan Park (man with glasses in black top)
+  { id: 2, name: 'Ethan Park',     dept: 'CSE · Sem 6',
+    box: { top: '49%', left: '34%', width: '8.5%', height: '13.5%' } },
+  // Front row center-right — Emma Collins (woman in teal sweater)
+  { id: 3, name: 'Emma Collins',   dept: 'ECE · Sem 4',
+    box: { top: '50%', left: '53.5%', width: '8%', height: '13%' } },
+  // Front row right — Mason Reed (bearded man in plaid shirt)
+  { id: 4, name: 'Mason Reed',     dept: 'ME  · Sem 6',
+    box: { top: '48.5%', left: '71%', width: '8.5%', height: '13.5%' } },
+  // Row 2 center — Priya Sharma (woman with dark hair behind Ethan/Olivia)
+  { id: 5, name: 'Priya Sharma',   dept: 'EEE · Sem 4',
+    box: { top: '41%', left: '22.5%', width: '6.5%', height: '11%' } },
 ]
 
 function AIScannerDemo() {
@@ -694,184 +735,135 @@ function AIScannerDemo() {
 
   return (
     <section id="scanner-demo" className="relative py-20 sm:py-28 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto border-t border-slate-200/60">
-      <motion.div
-        initial={{ opacity: 0, y: 35 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.2 }}
-        transition={{ duration: 0.6 }}
-        className="text-center max-w-3xl mx-auto mb-14 sm:mb-16"
-      >
-        <span className="inline-block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-blue bg-blue/10 px-4 py-1.5 rounded-full mb-4 border border-blue/20">
-          Smart Automatic Scanning
-        </span>
+      <motion.div initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6 }} className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+        <span className="inline-block text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-blue bg-blue/10 px-4 py-1.5 rounded-full mb-4 border border-blue/20">Smart Automatic Scanning</span>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-extrabold mb-4 sm:mb-5 leading-tight">
           Lecturer Scans Classroom.{' '}
-          <span className="fabsence-glow-text">
-            Attendance Marked Automatically.
-          </span>
+          <span className="fabsence-glow-text">Attendance Marked Automatically.</span>
         </h2>
-        <p className="text-ink-soft text-sm sm:text-base md:text-lg font-medium">
-          Stand at the podium, capture the classroom frame — Fabsence detects faces and logs attendance instantly.
-        </p>
+        <p className="text-ink-soft text-sm sm:text-base md:text-lg font-medium">Stand at the podium, capture the classroom frame — Fabsence detects faces and logs attendance instantly.</p>
       </motion.div>
 
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Viewfinder Column — Blue AI Theme Camera Frame */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-          className="lg:col-span-7 card-glow-wrap rounded-[2rem] sm:rounded-[2.5rem]"
-        >
-          <div className="glass-blue-panel rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden border border-blue-500/40">
-            {/* Corner Tech Brackets */}
-            <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-blue-400 opacity-75" />
-            <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-blue-400 opacity-75" />
-            <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-blue-400 opacity-75" />
-            <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-blue-400 opacity-75" />
+      <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.7 }} className="lg:col-span-7 card-glow-wrap rounded-[2rem]">
+          <div className="rounded-[2rem] p-4 sm:p-5 relative overflow-hidden" style={{ background: 'linear-gradient(145deg,rgba(30,58,138,0.22) 0%,rgba(37,99,235,0.12) 50%,rgba(96,165,250,0.07) 100%)', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', border: '1.5px solid rgba(96,165,250,0.4)', boxShadow: '0 0 48px rgba(37,99,235,0.2), inset 0 1px 0 rgba(147,197,253,0.2)' }}>
+            <div className="absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-blue-400/70" />
+            <div className="absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-blue-400/70" />
+            <div className="absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-blue-400/70" />
+            <div className="absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-blue-400/70" />
 
-            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-blue-500/20">
+            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-blue-400/20">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-cyan-300 shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.4)]">
+                <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/45 flex items-center justify-center text-cyan-300 shrink-0" style={{ boxShadow: '0 0 14px rgba(56,189,248,0.45)' }}>
                   <Camera size={16} />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-xs flex items-center gap-1.5">
-                    Podium AI Live Camera View
-                  </p>
-                  <p className="text-[10px] text-blue-300/80 font-medium">CSE 301 · Lecture Hall 4B</p>
+                  <p className="text-blue-100 font-bold text-xs">Podium AI · Live Recognition</p>
+                  <p className="text-[10px] text-blue-300/65 font-medium">CSE 301 · Lecture Hall 4B</p>
                 </div>
               </div>
-
               <div className="flex items-center gap-2">
-                <button
-                  onClick={() => { setIsScanning(p => !p); setScanIndex(0) }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-[11px] font-bold shadow-lg shadow-blue-500/30 border border-blue-300/30 transition-all"
-                >
+                <button onClick={() => { setIsScanning(p => !p); setScanIndex(0) }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-white text-[11px] font-bold transition-all" style={{ background: 'linear-gradient(135deg,#1d4ed8,#3b82f6)', boxShadow: '0 4px 16px rgba(37,99,235,0.45)' }}>
                   {isScanning ? <Pause size={12} /> : <Play size={12} />}
-                  {isScanning ? 'Pause' : 'Resume'}
+                  {isScanning ? 'Pause' : 'Scan'}
                 </button>
-                <span className="text-[10px] text-cyan-300 font-mono bg-blue-950/80 border border-cyan-500/40 px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-[0_0_10px_rgba(56,189,248,0.25)]">
+                <span className="text-[10px] text-cyan-200 font-mono bg-blue-950/60 border border-cyan-400/35 px-2.5 py-1 rounded-xl flex items-center gap-1.5" style={{ boxShadow: '0 0 10px rgba(56,189,248,0.15)' }}>
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
                   {verifiedList.length}/{SCANNER_STUDENTS.length} Verified
                 </span>
               </div>
             </div>
 
-            {/* Classroom Frame Container */}
-            <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-blue-500/30 h-[280px] sm:h-[340px] md:h-[380px] shadow-inner">
-              <img
-                src={classroomScanImage}
-                alt="Classroom face scan"
-                className="w-full h-full object-cover opacity-90"
-              />
+            {/* CAMERA VIEWPORT — Natural 1:1 image sizing for 100% bounding box accuracy */}
+            <div className="relative w-full rounded-2xl overflow-hidden" style={{ border: '1.5px solid rgba(96,165,250,0.28)', background: '#0a1220' }}>
+              <img src={classroomScanImage} alt="AI classroom scan" className="w-full h-auto block" style={{ opacity: 0.96 }} />
+              <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(135deg,rgba(37,99,235,0.06) 0%,transparent 60%,rgba(30,58,138,0.04) 100%)' }} />
 
-              {/* Laser Scan Line */}
               {isScanning && (
-                <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_18px_#38bdf8] animate-[laser-scan_3s_infinite_linear] pointer-events-none" />
+                <div className="absolute inset-x-0 pointer-events-none z-30 animate-[laser-scan_3.5s_linear_infinite]" style={{ height: '3px', background: 'linear-gradient(90deg,transparent 0%,rgba(56,189,248,0.8) 20%,rgba(186,230,253,0.95) 50%,rgba(56,189,248,0.8) 80%,transparent 100%)', boxShadow: '0 0 16px 3px rgba(56,189,248,0.6)' }} />
               )}
 
-              {/* Sequential Face Bounding Boxes */}
+              <div className="absolute top-2.5 left-3 z-20 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_6px_rgba(239,68,68,0.8)]" />
+                <span className="text-[9px] font-mono font-bold text-white/75 tracking-widest">REC</span>
+              </div>
+              <div className="absolute top-2.5 right-3 z-20 text-[9px] font-mono text-blue-200/55 tracking-wider">FABSENCE·AI</div>
+
               {SCANNER_STUDENTS.map((s, idx) => {
                 const isVerified = idx < scanIndex
                 const isActive = activeStudent && activeStudent.id === s.id
-
                 if (!isVerified && !isActive) return null
-
                 return (
-                  <motion.div
-                    key={s.name}
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.35, type: 'spring' }}
-                    className="absolute pointer-events-none z-20"
-                    style={s.box}
-                  >
+                  <motion.div key={s.id} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, type: 'spring', stiffness: 320, damping: 24 }} className="absolute pointer-events-none z-20" style={s.box}>
                     <div className="relative w-full h-full">
-                      {/* Detection Bounding Box */}
-                      <div 
-                        className={`absolute inset-0 rounded-lg border-2 transition-all duration-300 ${
-                          isActive 
-                            ? 'border-cyan-300 bg-cyan-400/20 animate-[reticle-pulse_1.2s_infinite]'
-                            : 'border-emerald-400 bg-emerald-500/15 shadow-[0_0_16px_rgba(52,211,153,0.6)]'
-                        }`}
-                      />
-
-                      {/* Corner Target Markers */}
-                      <div className="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-white" />
-                      <div className="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-white" />
-                      <div className="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-white" />
-                      <div className="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-white" />
-
-                      {/* Verified Student Name Tag */}
-                      <motion.div 
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={`absolute -bottom-7 sm:-bottom-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 shadow-lg border backdrop-blur-md ${
-                          isActive 
-                            ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow-[0_0_12px_#38bdf8]' 
-                            : 'bg-emerald-500 text-slate-950 border-emerald-300'
-                        }`}
-                      >
-                        <Check size={11} strokeWidth={3} /> {s.name}
+                      <div className="absolute inset-0" style={{ borderRadius: '6px', border: `2px solid ${isActive ? 'rgba(56,189,248,1)' : 'rgba(52,211,153,0.95)'}`, background: isActive ? 'rgba(56,189,248,0.08)' : 'rgba(52,211,153,0.06)', boxShadow: isActive ? '0 0 0 1px rgba(56,189,248,0.3),0 0 22px rgba(56,189,248,0.55),inset 0 0 16px rgba(56,189,248,0.15)' : '0 0 16px rgba(52,211,153,0.4)', animation: isActive ? 'reticle-pulse 1s ease-in-out infinite' : 'none' }} />
+                      <div style={{ position:'absolute',top:0,left:0,width:10,height:10,borderTop:'2.5px solid #fff',borderLeft:'2.5px solid #fff',borderRadius:'2px 0 0 0' }} />
+                      <div style={{ position:'absolute',top:0,right:0,width:10,height:10,borderTop:'2.5px solid #fff',borderRight:'2.5px solid #fff',borderRadius:'0 2px 0 0' }} />
+                      <div style={{ position:'absolute',bottom:0,left:0,width:10,height:10,borderBottom:'2.5px solid #fff',borderLeft:'2.5px solid #fff',borderRadius:'0 0 0 2px' }} />
+                      <div style={{ position:'absolute',bottom:0,right:0,width:10,height:10,borderBottom:'2.5px solid #fff',borderRight:'2.5px solid #fff',borderRadius:'0 0 2px 0' }} />
+                      <motion.div initial={{ opacity: 0, y: -10, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.18, type: 'spring', stiffness: 350, damping: 28 }}
+                        style={{ position:'absolute', bottom:'calc(100% + 5px)', left:'50%', transform:'translateX(-50%)', whiteSpace:'nowrap', display:'flex', alignItems:'center', gap:'3px', padding:'2px 7px', borderRadius:'5px', fontSize:'10px', fontWeight:800, background: isActive ? 'rgba(56,189,248,0.95)' : 'rgba(16,185,129,0.95)', color:'#030712', border:`1px solid ${isActive ? 'rgba(186,230,253,0.9)' : 'rgba(110,231,183,0.9)'}`, boxShadow: isActive ? '0 0 14px rgba(56,189,248,0.7),0 2px 8px rgba(0,0,0,0.3)' : '0 0 12px rgba(52,211,153,0.6),0 2px 8px rgba(0,0,0,0.3)', backdropFilter:'blur(8px)' }}>
+                        <Check size={9} strokeWidth={3} />
+                        {isActive ? `It's ${s.name}` : s.name}
                       </motion.div>
                     </div>
                   </motion.div>
                 )
               })}
+
+              {/* Tablet overlay — lecturer's Fabsence screen */}
+              <div className="absolute bottom-4 right-4 z-30 rounded-xl overflow-hidden" style={{ width:'18%', maxWidth:110, minWidth:80, aspectRatio:'3/4', border:'2px solid rgba(96,165,250,0.65)', background:'linear-gradient(160deg,#0f172a,#1e3a8a)', boxShadow:'0 0 28px rgba(37,99,235,0.6),inset 0 0 12px rgba(59,130,246,0.15)' }}>
+                <div className="flex items-center justify-between px-1.5 py-1 border-b border-blue-400/30" style={{ background:'linear-gradient(90deg,#1e3a8a,#2563eb)' }}>
+                  <span className="text-[7px] font-black fabsence-glow-text">Fabsence</span>
+                  <span className="flex items-center gap-0.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /><span className="text-[6px] text-emerald-300 font-bold">LIVE</span></span>
+                </div>
+                <div className="relative overflow-hidden" style={{ height:'calc(100% - 40px)' }}>
+                  <img src={classroomScanImage} alt="tablet" className="w-full h-full object-cover" style={{ filter:'brightness(0.82) saturate(1.15)',opacity:0.9 }} />
+                  {isScanning && <div className="absolute inset-x-0 pointer-events-none animate-[laser-scan_2.8s_linear_infinite]" style={{ height:'1.5px',background:'linear-gradient(90deg,transparent,rgba(56,189,248,0.9),transparent)',boxShadow:'0 0 6px rgba(56,189,248,0.8)' }} />}
+                  {verifiedList.map((s, i) => i < 3 && <div key={s.id} className="absolute rounded-sm border border-emerald-400/65 bg-emerald-400/10" style={{ width:'20%',height:'18%',top:`${18+i*25}%`,left:`${8+i*26}%` }} />)}
+                </div>
+                <div className="px-1.5 py-1 border-t border-blue-400/30" style={{ background:'linear-gradient(90deg,#1e3a8a,#2563eb)' }}>
+                  <div className="text-[6px] font-bold text-blue-300 uppercase tracking-wider mb-0.5">Marking</div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[8px] font-extrabold text-emerald-300">{verifiedList.length}/{SCANNER_STUDENTS.length}</span>
+                    <div className="flex-1 bg-slate-900/80 rounded-full h-1 overflow-hidden">
+                      <div className="h-full rounded-full transition-all duration-700" style={{ width:`${(verifiedList.length/SCANNER_STUDENTS.length)*100}%`,background:'linear-gradient(90deg,#3b82f6,#34d399)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Verified Student Pill Chips */}
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
+            <div className="mt-4 flex flex-wrap gap-2">
               {SCANNER_STUDENTS.map((f, i) => {
-                const isVerified = i < scanIndex
+                const done = i < scanIndex
                 return (
-                  <span 
-                    key={f.name} 
-                    className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-all duration-300 ${
-                      isVerified 
-                        ? 'bg-blue-900/80 border-cyan-400/60 text-cyan-200 shadow-[0_0_10px_rgba(56,189,248,0.2)]' 
-                        : 'bg-slate-900/60 border-slate-700/60 text-slate-400'
-                    }`}
-                  >
-                    {isVerified ? '✓ ' : ''}{f.name}
-                  </span>
+                  <motion.span key={f.id} animate={done ? {opacity:1,scale:1} : {opacity:0.38,scale:0.94}} transition={{ type:'spring',stiffness:300,damping:24 }} className="text-[11px] font-bold px-3 py-1 rounded-lg border" style={done ? { background:'linear-gradient(135deg,rgba(37,99,235,0.18),rgba(59,130,246,0.1))', borderColor:'rgba(96,165,250,0.5)', color:'#bfdbfe', boxShadow:'0 0 10px rgba(56,189,248,0.14)' } : { background:'rgba(30,41,59,0.3)', borderColor:'rgba(100,116,139,0.25)', color:'#64748b' }}>
+                    {done && '✓ '}{f.name}
+                  </motion.span>
                 )
               })}
             </div>
           </div>
         </motion.div>
 
-        {/* Podium Method Bulletins */}
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-          className="lg:col-span-5 flex flex-col gap-3.5 sm:gap-4"
-        >
-          <h3 className="text-xl sm:text-2xl font-heading font-extrabold text-ink mb-1 text-center lg:text-left">
-            The Podium Scan Workflow
-          </h3>
-
+        <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.7 }} className="lg:col-span-5 flex flex-col gap-4">
+          <h3 className="text-xl sm:text-2xl font-heading font-extrabold text-ink mb-1 text-center lg:text-left">The Podium Scan Workflow</h3>
           {[
-            { step: '01', title: 'Podium Setup', text: 'Instructor logs into Fabsence portal on laptop or smartphone at the podium.' },
-            { step: '02', title: 'Classroom Frame Capture', text: 'Direct camera toward the hall — high-res AI frame captures all seats.' },
-            { step: '03', title: 'Real-Time Face Match', text: 'Neural vision engine matches biometric facial features in milliseconds.' },
-            { step: '04', title: 'Instant Register Sync', text: 'Attendance is locked into institutional database with zero proxy possibility.' },
-          ].map(({ step, title, text }) => (
-            <div key={step} className="card-glow-wrap rounded-2xl">
-              <div className="bg-white border border-slate-100 p-3.5 sm:p-4 rounded-2xl shadow-sm flex items-start gap-3.5 hover:border-blue/20 transition-colors">
-                <span className="text-xs sm:text-sm font-extrabold text-blue bg-blue/10 px-2.5 py-1 rounded-xl shrink-0">
-                  {step}
-                </span>
+            { step: '01', title: 'Podium Setup', text: 'Instructor logs into Fabsence portal on laptop or tablet at the podium.' },
+            { step: '02', title: 'Classroom Frame Capture', text: 'Direct camera toward the hall — Fabsence captures a high-resolution AI frame.' },
+            { step: '03', title: 'Real-Time Face Recognition', text: "Neural vision engine identifies each student's face in under a second." },
+            { step: '04', title: 'Instant Attendance Sync', text: 'Attendance locked into the institutional database — zero proxy, zero manual entry.' },
+          ].map(({ step, title, text }, i) => (
+            <motion.div key={step} initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ delay: i * 0.08, duration: 0.5 }} className="card-glow-wrap rounded-2xl">
+              <div className="bg-white border border-slate-100/80 p-4 sm:p-5 rounded-2xl shadow-sm flex items-start gap-4 hover:border-blue/25 hover:shadow-md transition-all duration-300 group">
+                <span className="text-xs sm:text-sm font-extrabold px-2.5 py-1.5 rounded-xl shrink-0" style={{ background:'linear-gradient(135deg,rgba(37,99,235,0.12),rgba(59,130,246,0.08))', color:'#2563eb', border:'1px solid rgba(37,99,235,0.2)' }}>{step}</span>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-heading font-bold text-ink mb-0.5">{title}</h4>
-                  <p className="text-[11px] sm:text-xs text-ink-soft font-medium leading-relaxed">{text}</p>
+                  <h4 className="text-sm font-heading font-bold text-ink mb-1 group-hover:text-blue-700 transition-colors">{title}</h4>
+                  <p className="text-xs text-ink-soft font-medium leading-relaxed">{text}</p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </motion.div>
       </div>
