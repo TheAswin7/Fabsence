@@ -57,3 +57,13 @@ body {
   background-color: var(--color-cream);
   color: var(--color-ink);
 }
+
+@keyframes shine {
+  from {
+    transform: translateX(-300px);
+  }
+
+  to {
+    transform: translateX(1200px);
+  }
+}

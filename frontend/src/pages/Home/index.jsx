@@ -8,6 +8,7 @@ import {
   Bell, Lock, Database, GraduationCap, BookOpen, MousePointerClick, Zap,
   Monitor, Smartphone, Tablet
 } from 'lucide-react'
+import logoImage from '../../assets/images/logo.png'
 
 import classroomScanImage from '../../assets/images/classroom_face_scan_demo.png'
 import dashboardPreviewImage from '../../assets/images/ai_attendance_dashboard_preview.png'
@@ -161,10 +162,8 @@ function Navbar() {
     }`}>
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
         {/* Brand Logo with Glow */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-dark via-blue to-blue-light flex items-center justify-center shadow-lg shadow-blue/30 group-hover:scale-105 transition-transform duration-300">
-            <span className="text-white font-heading font-extrabold text-xl">F</span>
-          </div>
+        <Link to="/" className="flex items-center gap-1 group">
+          <img src={logoImage} alt="Fabsence Logo" className="w-24 h-20" />
           <span className="text-2xl font-heading font-extrabold fabsence-glow-text tracking-tight">Fabsence</span>
         </Link>
 
