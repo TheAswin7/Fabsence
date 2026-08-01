@@ -16,7 +16,7 @@ import laptopDashboardImage from '../../assets/images/fabsence_dashboard_laptop.
 import multiDeviceMockupImage from '../../assets/images/fabsence_multi_device_mockup.png'
 
 /* ─────────────────────────────────────────────────────────────
-   GLOBAL STYLES & DYNAMIC LIGHTING EFFECTS
+   GLOBAL STYLES & FUTURISTIC BLUE NEON LIGHTING EFFECTS
 ─────────────────────────────────────────────────────────────── */
 function StyleInjector() {
   return (
@@ -28,7 +28,7 @@ function StyleInjector() {
       }
       @keyframes float-orb {
         0%, 100% { transform: translateY(0px) scale(1); opacity: 0.4; }
-        50%       { transform: translateY(-20px) scale(1.08); opacity: 0.75; }
+        50%       { transform: translateY(-22px) scale(1.1); opacity: 0.75; }
       }
       @keyframes fabsence-glow-revolve {
         0%   { background-position: 0% 50%; }
@@ -36,9 +36,24 @@ function StyleInjector() {
         100% { background-position: 0% 50%; }
       }
       @keyframes btn-pulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.35); }
-        50%       { box-shadow: 0 0 25px 6px rgba(37,99,235,0.55); }
+        0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+        50%       { box-shadow: 0 0 28px 8px rgba(37,99,235,0.6); }
       }
+      @keyframes bar-fluctuate-1 {
+        0%, 100% { transform: scaleY(1); }
+        50%      { transform: scaleY(1.06); }
+      }
+      @keyframes bar-fluctuate-2 {
+        0%, 100% { transform: scaleY(1); }
+        50%      { transform: scaleY(0.94); }
+      }
+      @keyframes reticle-pulse {
+        0%, 100% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.6), inset 0 0 15px rgba(56, 189, 248, 0.3); }
+        50%      { box-shadow: 0 0 30px rgba(56, 189, 248, 0.9), inset 0 0 25px rgba(56, 189, 248, 0.5); }
+      }
+
+      .animate-bar-1 { animation: bar-fluctuate-1 3.5s ease-in-out infinite; transform-origin: bottom; }
+      .animate-bar-2 { animation: bar-fluctuate-2 4.2s ease-in-out infinite; transform-origin: bottom; }
 
       /* Glowing revolving gradient text for "Fabsence" */
       .fabsence-glow-text {
@@ -54,30 +69,51 @@ function StyleInjector() {
         filter: drop-shadow(0 0 14px rgba(96,165,250,0.6));
       }
 
-      /* Behind-container glowing aura effect (NOT overlapped on top of content) */
+      /* Premium Futuristic Blue Neon Glow Wrapper */
       .card-glow-wrap {
         position: relative;
         isolation: isolate;
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
       }
+      .card-glow-wrap::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+        border-radius: inherit;
+        background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.35) 0%, rgba(96, 165, 250, 0.15) 50%, transparent 75%);
+        z-index: -2;
+        opacity: 0.6;
+        filter: blur(20px);
+        transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s ease;
+        pointer-events: none;
+      }
+      /* Subtle Blue Light Trail Underneath */
       .card-glow-wrap::after {
         content: '';
         position: absolute;
-        inset: -8px;
-        border-radius: inherit;
-        background: radial-gradient(ellipse at center, rgba(37,99,235,0.4) 0%, rgba(96,165,250,0.15) 50%, transparent 75%);
+        bottom: -5px;
+        left: 12%;
+        right: 12%;
+        height: 8px;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, transparent, #3b82f6, #60a5fa, #2563eb, transparent);
+        filter: blur(10px);
+        opacity: 0.3;
         z-index: -1;
-        opacity: 0;
-        filter: blur(20px);
-        transition: opacity 0.4s ease, filter 0.4s ease;
+        transition: opacity 0.4s ease, transform 0.4s ease;
         pointer-events: none;
       }
       .card-glow-wrap:hover {
-        transform: translateY(-8px);
+        transform: translateY(-7px) scale(1.02);
+      }
+      .card-glow-wrap:hover::before {
+        opacity: 1;
+        filter: blur(28px);
+        transform: scale(1.03);
       }
       .card-glow-wrap:hover::after {
-        opacity: 1;
-        filter: blur(26px);
+        opacity: 0.95;
+        transform: scaleX(1.12);
       }
 
       /* Button perpetual moving pulse glow */
@@ -90,18 +126,18 @@ function StyleInjector() {
       }
 
       .glass-card {
-        background: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(24px);
         -webkit-backdrop-filter: blur(24px);
         border: 1px solid rgba(255, 255, 255, 0.95);
-        box-shadow: 0 10px 40px -10px rgba(37, 99, 235, 0.12);
+        box-shadow: 0 10px 40px -10px rgba(37, 99, 235, 0.14);
       }
-      .glass-dark {
-        background: rgba(15, 23, 42, 0.88);
+      .glass-blue-panel {
+        background: rgba(15, 23, 42, 0.82);
         backdrop-filter: blur(24px);
         -webkit-backdrop-filter: blur(24px);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 20px 50px -10px rgba(37, 99, 235, 0.3);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        box-shadow: 0 20px 50px -10px rgba(37, 99, 235, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.15);
       }
       .perspective-1000 { perspective: 1000px; }
       .preserve-3d { transform-style: preserve-3d; }
@@ -163,7 +199,7 @@ function Navbar() {
           <span className="text-2xl font-heading font-extrabold fabsence-glow-text tracking-tight">Fabsence</span>
         </Link>
 
-        {/* Desktop Nav Links (5 Items Only) */}
+        {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-sm font-semibold text-ink-soft">
           {navLinks.map(({ href, label }) => (
             <a
@@ -375,78 +411,108 @@ function Hero() {
    SECOND SCROLL: FABSENCE ANALYTICS CARD & OVERVIEW
 ─────────────────────────────────────────────────────────────── */
 function DashboardAnalyticsCard() {
+  const attendanceBars = [
+    { day: 'Mon', pct: 88, fluctuateClass: 'animate-bar-1' },
+    { day: 'Tue', pct: 72, fluctuateClass: 'animate-bar-2' },
+    { day: 'Wed', pct: 96, fluctuateClass: 'animate-bar-1' },
+    { day: 'Thu', pct: 84, fluctuateClass: 'animate-bar-2' },
+    { day: 'Fri', pct: 98, fluctuateClass: 'animate-bar-1' },
+    { day: 'Sat', pct: 68, fluctuateClass: 'animate-bar-2' },
+    { day: 'Sun', pct: 92, fluctuateClass: 'animate-bar-1' },
+  ]
+
+  const verifiedStudents = [
+    { name: 'Ethan Parker', dept: 'CSE Sem 6', status: 'Verified', time: 'Just now' },
+    { name: 'Olivia Carter', dept: 'CSE Sem 6', status: 'Verified', time: 'Just now' },
+    { name: 'Liam Carter', dept: 'ECE Sem 4', status: 'Verified', time: '1m ago' },
+    { name: 'Emma Collins', dept: 'ME Sem 4', status: 'Verified', time: '2m ago' },
+  ]
+
   return (
-    <div className="bg-white border border-slate-100 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl p-5 sm:p-7 md:p-8 relative overflow-hidden">
+    <div className="bg-white border border-slate-100 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl p-5 sm:p-7 md:p-8 relative overflow-hidden transition-all duration-500 hover:border-blue/30">
+      {/* Top Console Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100 relative z-10">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-danger/80" />
           <span className="w-2.5 h-2.5 rounded-full bg-warning/80" />
           <span className="w-2.5 h-2.5 rounded-full bg-success/80" />
-          <span className="text-[11px] sm:text-xs font-mono font-bold text-ink-soft ml-1">Fabsence Live System</span>
+          <span className="text-[11px] sm:text-xs font-mono font-bold text-ink-soft ml-1">Fabsence Live Dashboard</span>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue/10 border border-blue/20">
           <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-          <span className="text-[9px] sm:text-[10px] text-blue font-extrabold tracking-wider uppercase">AI Active</span>
+          <span className="text-[9px] sm:text-[10px] text-blue font-extrabold tracking-wider uppercase">AI Live Sync</span>
         </div>
       </div>
 
-      <div className="bg-slate-50/80 border border-slate-100 rounded-2xl p-4 sm:p-5 mb-5 shadow-inner relative z-10">
+      {/* Dynamic Realistic Uneven Attendance Graph Card */}
+      <div className="bg-slate-50/90 border border-slate-100 rounded-2xl p-4 sm:p-5 mb-5 shadow-inner relative z-10">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-xs sm:text-sm font-heading font-extrabold text-ink flex items-center gap-1.5 sm:gap-2">
-              <TrendingUp size={15} className="text-blue" /> Classroom Attendance
+              <TrendingUp size={16} className="text-blue animate-pulse" /> Classroom Attendance Analytics
             </p>
-            <p className="text-[11px] text-ink-soft font-medium">Weekly attendance trends</p>
+            <p className="text-[11px] text-ink-soft font-medium">Real-time attendance trends & fluctuations</p>
           </div>
-          <span className="text-[10px] sm:text-xs font-bold text-success bg-success/15 px-2.5 py-1 rounded-full">
-            +98.4%
+          <span className="text-[10px] sm:text-xs font-bold text-success bg-success/15 px-2.5 py-1 rounded-full flex items-center gap-1">
+            <Sparkles size={11} /> +98.4%
           </span>
         </div>
 
-        <div className="flex items-end gap-2 sm:gap-4 h-28 sm:h-32 pt-2 px-1 justify-between">
-          {[
-            { day: 'Mon', pct: 92 },
-            { day: 'Tue', pct: 96 },
-            { day: 'Wed', pct: 94 },
-            { day: 'Thu', pct: 98 },
-            { day: 'Fri', pct: 99 },
-          ].map((bar, i) => (
-            <div key={bar.day} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
-              <span className="text-[10px] font-bold text-blue opacity-0 group-hover:opacity-100 transition-opacity">
-                {bar.pct}%
-              </span>
-              <motion.div
-                initial={{ height: 0 }}
-                whileInView={{ height: `${bar.pct}%` }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 + 0.2, duration: 1, ease: 'easeOut' }}
-                className="w-full bg-gradient-to-t from-blue-dark via-blue to-blue-light rounded-t-xl relative group-hover:scale-105 transition-transform shadow-md shadow-blue/20"
-              >
-                <div className="absolute inset-x-0 top-0 h-1 bg-white/60 rounded-t-xl" />
-              </motion.div>
-              <span className="text-[11px] text-ink-soft font-semibold">{bar.day}</span>
-            </div>
-          ))}
+        {/* Dynamic Uneven Bar Chart Container */}
+        <div className="relative pt-4 pb-1">
+          {/* Y-Axis Grid Lines */}
+          <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20 border-b border-dashed border-slate-300">
+            <div className="border-b border-dashed border-slate-400 w-full" />
+            <div className="border-b border-dashed border-slate-400 w-full" />
+            <div className="border-b border-dashed border-slate-400 w-full" />
+          </div>
+
+          <div className="flex items-end gap-1.5 sm:gap-3 h-32 sm:h-36 pt-4 px-1 justify-between relative z-10">
+            {attendanceBars.map((bar, i) => (
+              <div key={bar.day} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                {/* Floating percentage badge on hover */}
+                <span className="text-[10px] font-bold text-blue bg-white shadow-sm border border-blue/20 px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-all duration-200 transform group-hover:-translate-y-1">
+                  {bar.pct}%
+                </span>
+                
+                {/* Animated fluctuating uneven bar */}
+                <div className={`w-full h-full flex items-end justify-center ${bar.fluctuateClass}`}>
+                  <motion.div
+                    initial={{ height: 0 }}
+                    whileInView={{ height: `${bar.pct}%` }}
+                    viewport={{ once: false, amount: 0.2 }}
+                    transition={{ delay: i * 0.08 + 0.1, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                    className="w-full bg-gradient-to-t from-blue-dark via-blue to-blue-light rounded-t-xl relative group-hover:brightness-110 transition-all shadow-md shadow-blue/25"
+                  >
+                    {/* Glowing Top Cap */}
+                    <div className="absolute inset-x-0 top-0 h-1 bg-cyan-200 rounded-t-xl shadow-[0_0_8px_#38bdf8]" />
+                  </motion.div>
+                </div>
+                <span className="text-[10px] sm:text-[11px] text-ink-soft font-bold tracking-tight">{bar.day}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
+      {/* Professional Verified Check-in List */}
       <div className="space-y-2.5 relative z-10">
-        <p className="text-[11px] font-extrabold text-ink uppercase tracking-wider">Live Verified Check-ins</p>
-        {[
-          { name: 'Arjun Rajan', dept: 'CSE Sem 6', status: 'Verified', time: 'Just now' },
-          { name: 'Kavya Menon', dept: 'CSE Sem 6', status: 'Verified', time: 'Just now' },
-          { name: 'Meera Iyer', dept: 'ECE Sem 4', status: 'Verified', time: '1m ago' },
-        ].map((item, idx) => (
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-[11px] font-extrabold text-ink uppercase tracking-wider">Live Verified Check-ins</p>
+          <span className="text-[10px] font-semibold text-blue bg-blue/10 px-2 py-0.5 rounded-full">4 Active</span>
+        </div>
+
+        {verifiedStudents.map((item, idx) => (
           <motion.div
             key={item.name}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.12 + 0.3 }}
-            className="flex items-center justify-between bg-slate-50 border border-slate-100 p-2.5 sm:p-3 rounded-xl hover:border-blue/30 transition-colors"
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ delay: idx * 0.1 + 0.2, duration: 0.4 }}
+            className="flex items-center justify-between bg-slate-50/90 border border-slate-100 p-2.5 sm:p-3 rounded-xl hover:border-blue/35 hover:bg-blue/5 transition-all duration-300"
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue/10 text-blue flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-blue-dark to-blue text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm shadow-blue/30">
                 <UserCheck size={15} />
               </div>
               <div>
@@ -455,8 +521,8 @@ function DashboardAnalyticsCard() {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] sm:text-[10px] font-bold text-success bg-success/15 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                <Check size={10} /> {item.status}
+              <span className="text-[9px] sm:text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                <Check size={10} strokeWidth={3} /> {item.status}
               </span>
               <span className="text-[9px] text-ink-soft/70 font-mono hidden sm:inline">{item.time}</span>
             </div>
@@ -475,15 +541,19 @@ function OverviewSection() {
     { icon: Building2, title: 'Department Sync', text: 'Seamless mapping across Courses, Departments, and Subjects.' },
   ]
 
+  const { scrollYProgress } = useScroll()
+  const parallaxY = useTransform(scrollYProgress, [0.1, 0.4], [30, -30])
+
   return (
     <section id="fabsence-overview" className="relative py-20 sm:py-28 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto border-t border-slate-200/60">
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Left Column — Analytics Card */}
+        {/* Left Column — Analytics Card with Futuristic Neon Glow & Bidirectional Scroll */}
         <motion.div 
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          initial={{ opacity: 0, y: 50, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={{ y: parallaxY }}
           className="lg:col-span-6 card-glow-wrap rounded-[2rem] sm:rounded-[2.5rem]"
         >
           <DashboardAnalyticsCard />
@@ -493,7 +563,7 @@ function OverviewSection() {
         <motion.div 
           initial={{ opacity: 0, x: 40 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           className="lg:col-span-6 flex flex-col text-center lg:text-left items-center lg:items-start"
         >
@@ -528,7 +598,7 @@ function OverviewSection() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   THIRD SCROLL: FEATURES GRID (Behind-container Glow)
+   THIRD SCROLL: FEATURES GRID (Futuristic Blue Neon Glow)
 ─────────────────────────────────────────────────────────────── */
 const websiteFeatures = [
   { icon: ShieldCheck, title: 'Role-Based Access', points: ['Admin, Faculty & Student portals', 'Granular permission controls', 'Secure role dashboards'] },
@@ -543,9 +613,9 @@ function FeaturesSection() {
   return (
     <section id="features" className="relative py-20 sm:py-28 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto border-t border-slate-200/60">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 35 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: false, amount: 0.2 }}
         transition={{ duration: 0.6 }}
         className="text-center max-w-3xl mx-auto mb-14 sm:mb-20"
       >
@@ -566,12 +636,12 @@ function FeaturesSection() {
             key={title}
             initial={{ opacity: 0, y: 40, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ delay: i * 0.07, duration: 0.5, type: 'spring', stiffness: 180 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ delay: i * 0.06, duration: 0.5, type: 'spring', stiffness: 180 }}
             className="card-glow-wrap rounded-[1.5rem] sm:rounded-[1.75rem] cursor-pointer"
           >
-            <div className="h-full bg-white border border-slate-100 rounded-[1.5rem] sm:rounded-[1.75rem] p-6 sm:p-7 shadow-sm hover:shadow-lg hover:border-blue/20 transition-all duration-300 relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-dark via-blue to-blue-light p-2.5 flex items-center justify-center text-white mb-5 shadow-md shadow-blue/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 w-fit">
+            <div className="h-full bg-white border border-slate-100/90 rounded-[1.5rem] sm:rounded-[1.75rem] p-6 sm:p-7 shadow-sm hover:shadow-xl hover:border-blue/30 transition-all duration-300 relative overflow-hidden group">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-dark via-blue to-blue-light p-2.5 flex items-center justify-center text-white mb-5 shadow-md shadow-blue/25 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 w-fit">
                 <Icon size={22} />
               </div>
 
@@ -596,38 +666,38 @@ function FeaturesSection() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   FOURTH SCROLL: AI SCANNER DEMO (Responsive Face Tracking)
+   FOURTH SCROLL: AI SCANNER DEMO (Sequential Face Recognition)
 ─────────────────────────────────────────────────────────────── */
 const SCANNER_STUDENTS = [
-  { name: 'Arjun Rajan', gender: 'M', box: { top: '18%', left: '14%', width: '22%', height: '28%' } },
-  { name: 'Kavya Menon', gender: 'F', box: { top: '20%', left: '38%', width: '22%', height: '28%' } },
-  { name: 'Ravi Shankar', gender: 'M', box: { top: '19%', left: '64%', width: '22%', height: '28%' } },
-  { name: 'Meera Iyer', gender: 'F', box: { top: '54%', left: '26%', width: '22%', height: '28%' } },
-  { name: 'Siddharth Verma', gender: 'M', box: { top: '54%', left: '60%', width: '22%', height: '28%' } },
+  { id: 1, name: 'Olivia Carter', gender: 'Female', dept: 'CSE Sem 6', box: { top: '59%', left: '7%', width: '13%', height: '26%' } },
+  { id: 2, name: 'Ethan Parker', gender: 'Male', dept: 'CSE Sem 6', box: { top: '58%', left: '21%', width: '12%', height: '24%' } },
+  { id: 3, name: 'Emma Collins', gender: 'Female', dept: 'ECE Sem 4', box: { top: '58%', left: '32%', width: '12%', height: '24%' } },
+  { id: 4, name: 'Liam Carter', gender: 'Male', dept: 'ME Sem 6', box: { top: '56%', left: '42%', width: '11%', height: '22%' } },
+  { id: 5, name: 'Sophia Walker', gender: 'Female', dept: 'CSE Sem 4', box: { top: '52%', left: '25%', width: '10%', height: '20%' } },
+  { id: 6, name: 'Noah Bennett', gender: 'Male', dept: 'EEE Sem 6', box: { top: '52%', left: '17%', width: '10%', height: '20%' } },
 ]
 
 function AIScannerDemo() {
   const [isScanning, setIsScanning] = useState(true)
-  const [detected, setDetected] = useState([])
+  const [scanIndex, setScanIndex] = useState(0)
 
   useEffect(() => {
     if (!isScanning) return
-    let idx = 0
-    setDetected([])
     const timer = setInterval(() => {
-      idx = (idx + 1) % (SCANNER_STUDENTS.length + 1)
-      if (idx === 0) setDetected([])
-      else setDetected(SCANNER_STUDENTS.slice(0, idx))
-    }, 1200)
+      setScanIndex((prev) => (prev + 1) % (SCANNER_STUDENTS.length + 1))
+    }, 1400)
     return () => clearInterval(timer)
   }, [isScanning])
+
+  const verifiedList = SCANNER_STUDENTS.slice(0, scanIndex)
+  const activeStudent = scanIndex > 0 && scanIndex <= SCANNER_STUDENTS.length ? SCANNER_STUDENTS[scanIndex - 1] : null
 
   return (
     <section id="scanner-demo" className="relative py-20 sm:py-28 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto border-t border-slate-200/60">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 35 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: false, amount: 0.2 }}
         transition={{ duration: 0.6 }}
         className="text-center max-w-3xl mx-auto mb-14 sm:mb-16"
       >
@@ -646,78 +716,126 @@ function AIScannerDemo() {
       </motion.div>
 
       <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Viewfinder Column */}
+        {/* Viewfinder Column — Blue AI Theme Camera Frame */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           className="lg:col-span-7 card-glow-wrap rounded-[2rem] sm:rounded-[2.5rem]"
         >
-          <div className="glass-dark rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden">
-            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+          <div className="glass-blue-panel rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-5 md:p-6 shadow-2xl relative overflow-hidden border border-blue-500/40">
+            {/* Corner Tech Brackets */}
+            <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-blue-400 opacity-75" />
+            <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-blue-400 opacity-75" />
+            <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-blue-400 opacity-75" />
+            <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-blue-400 opacity-75" />
+
+            <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-blue-500/20">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue/20 border border-blue/40 flex items-center justify-center text-blue-light shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-cyan-300 shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.4)]">
                   <Camera size={16} />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-xs">Podium Live Camera View</p>
-                  <p className="text-[10px] text-slate-400 font-medium">CSE 301 · Lecture Room 4B</p>
+                  <p className="text-white font-bold text-xs flex items-center gap-1.5">
+                    Podium AI Live Camera View
+                  </p>
+                  <p className="text-[10px] text-blue-300/80 font-medium">CSE 301 · Lecture Hall 4B</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => { setIsScanning(p => !p); setDetected([]) }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue text-white text-[11px] font-bold shadow-lg"
+                  onClick={() => { setIsScanning(p => !p); setScanIndex(0) }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-[11px] font-bold shadow-lg shadow-blue-500/30 border border-blue-300/30 transition-all"
                 >
                   {isScanning ? <Pause size={12} /> : <Play size={12} />}
                   {isScanning ? 'Pause' : 'Resume'}
                 </button>
-                <span className="text-[10px] text-emerald-400 font-mono bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-xl hidden sm:flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  {detected.length} Detected
+                <span className="text-[10px] text-cyan-300 font-mono bg-blue-950/80 border border-cyan-500/40 px-2.5 py-1 rounded-xl flex items-center gap-1 shadow-[0_0_10px_rgba(56,189,248,0.25)]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  {verifiedList.length}/{SCANNER_STUDENTS.length} Verified
                 </span>
               </div>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 h-[280px] sm:h-[340px] md:h-[380px]">
+            {/* Classroom Frame Container */}
+            <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-blue-500/30 h-[280px] sm:h-[340px] md:h-[380px] shadow-inner">
               <img
                 src={classroomScanImage}
                 alt="Classroom face scan"
-                className="w-full h-full object-cover opacity-85"
+                className="w-full h-full object-cover opacity-90"
               />
 
+              {/* Laser Scan Line */}
               {isScanning && (
-                <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_18px_#38bdf8] animate-[laser-scan_3.5s_infinite_linear] pointer-events-none" />
+                <div className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_18px_#38bdf8] animate-[laser-scan_3s_infinite_linear] pointer-events-none" />
               )}
 
-              {detected.filter(Boolean).map((s) => (
-                <motion.div
-                  key={s.name}
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.3, type: 'spring' }}
-                  className="absolute pointer-events-none"
-                  style={s.box}
-                >
-                  <div className="relative w-full h-full">
-                    <div className="absolute inset-0 rounded-lg border-2 border-emerald-400 bg-emerald-500/10 shadow-[0_0_16px_rgba(52,211,153,0.5)]" />
-                    <div className="absolute -bottom-6 sm:-bottom-7 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 px-1.5 sm:px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 shadow-md">
-                      <Check size={10} strokeWidth={3} /> {s.name.split(' ')[0]}
+              {/* Sequential Face Bounding Boxes */}
+              {SCANNER_STUDENTS.map((s, idx) => {
+                const isVerified = idx < scanIndex
+                const isActive = activeStudent && activeStudent.id === s.id
+
+                if (!isVerified && !isActive) return null
+
+                return (
+                  <motion.div
+                    key={s.name}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.35, type: 'spring' }}
+                    className="absolute pointer-events-none z-20"
+                    style={s.box}
+                  >
+                    <div className="relative w-full h-full">
+                      {/* Detection Bounding Box */}
+                      <div 
+                        className={`absolute inset-0 rounded-lg border-2 transition-all duration-300 ${
+                          isActive 
+                            ? 'border-cyan-300 bg-cyan-400/20 animate-[reticle-pulse_1.2s_infinite]'
+                            : 'border-emerald-400 bg-emerald-500/15 shadow-[0_0_16px_rgba(52,211,153,0.6)]'
+                        }`}
+                      />
+
+                      {/* Corner Target Markers */}
+                      <div className="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-white" />
+                      <div className="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-white" />
+                      <div className="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-white" />
+                      <div className="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-white" />
+
+                      {/* Verified Student Name Tag */}
+                      <motion.div 
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className={`absolute -bottom-7 sm:-bottom-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap flex items-center gap-1 shadow-lg border backdrop-blur-md ${
+                          isActive 
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-300 shadow-[0_0_12px_#38bdf8]' 
+                            : 'bg-emerald-500 text-slate-950 border-emerald-300'
+                        }`}
+                      >
+                        <Check size={11} strokeWidth={3} /> {s.name}
+                      </motion.div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                )
+              })}
             </div>
 
-            {/* Mobile Detected List Pill Chips */}
-            <div className="mt-3 flex flex-wrap gap-1.5 md:hidden">
-              {SCANNER_STUDENTS.map((f) => {
-                const found = detected.some(d => d && d.name === f.name)
+            {/* Verified Student Pill Chips */}
+            <div className="mt-3.5 flex flex-wrap gap-1.5">
+              {SCANNER_STUDENTS.map((f, i) => {
+                const isVerified = i < scanIndex
                 return (
-                  <span key={f.name} className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${found ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300' : 'bg-slate-900/70 border-slate-800 text-slate-500'}`}>
-                    {found ? '✓ ' : ''}{f.name.split(' ')[0]}
+                  <span 
+                    key={f.name} 
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-all duration-300 ${
+                      isVerified 
+                        ? 'bg-blue-900/80 border-cyan-400/60 text-cyan-200 shadow-[0_0_10px_rgba(56,189,248,0.2)]' 
+                        : 'bg-slate-900/60 border-slate-700/60 text-slate-400'
+                    }`}
+                  >
+                    {isVerified ? '✓ ' : ''}{f.name}
                   </span>
                 )
               })}
@@ -729,7 +847,7 @@ function AIScannerDemo() {
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           className="lg:col-span-5 flex flex-col gap-3.5 sm:gap-4"
         >
@@ -762,7 +880,7 @@ function AIScannerDemo() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   FIFTH SCROLL: ABOUT SECTION (Icon Grid — Paragraphs Removed)
+   FIFTH SCROLL: ABOUT SECTION (Dashboard Showcase Blue Theme)
 ─────────────────────────────────────────────────────────────── */
 const aboutFeatures = [
   { icon: GraduationCap, text: 'Built specifically for academic institutions' },
@@ -777,25 +895,27 @@ function AboutSection() {
   return (
     <section id="about" className="py-20 sm:py-28 px-4 sm:px-6 md:px-10 max-w-7xl mx-auto border-t border-slate-200/60">
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        {/* Image Card */}
+        {/* Blue Theme Glassmorphism Dashboard Preview Card */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           className="lg:col-span-6 card-glow-wrap rounded-[2rem] sm:rounded-[2.5rem]"
         >
-          <div className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden shadow-2xl border border-slate-100 group cursor-pointer">
-            <img
-              src={dashboardPreviewImage}
-              alt="Fabsence Platform UI"
-              className="w-full h-[280px] sm:h-[360px] md:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent p-6 sm:p-8 flex flex-col justify-end">
-              <span className="fabsence-glow-text font-heading font-extrabold text-xl sm:text-2xl mb-1">Fabsence</span>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-sm">
-                Transforming classroom attendance management for modern educational institutions worldwide.
-              </p>
+          <div className="glass-blue-panel p-2.5 sm:p-3.5 rounded-[2rem] sm:rounded-[2.5rem] border border-blue-500/35 shadow-[0_0_50px_rgba(37,99,235,0.25)] relative overflow-hidden group cursor-pointer">
+            <div className="relative rounded-2xl overflow-hidden">
+              <img
+                src={dashboardPreviewImage}
+                alt="Fabsence Platform UI"
+                className="w-full h-[280px] sm:h-[360px] md:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700 brightness-105 contrast-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent p-6 sm:p-8 flex flex-col justify-end">
+                <span className="fabsence-glow-text font-heading font-extrabold text-xl sm:text-2xl mb-1">Fabsence Ecosystem</span>
+                <p className="text-xs text-blue-100/90 leading-relaxed max-w-sm font-medium">
+                  Transforming classroom attendance management for modern educational institutions worldwide.
+                </p>
+              </div>
             </div>
           </div>
         </motion.div>
@@ -804,7 +924,7 @@ function AboutSection() {
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7 }}
           className="lg:col-span-6 flex flex-col text-center lg:text-left items-center lg:items-start"
         >
@@ -822,12 +942,12 @@ function AboutSection() {
                 key={text}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: false, amount: 0.2 }}
                 transition={{ delay: i * 0.07, duration: 0.4 }}
                 className="card-glow-wrap rounded-2xl cursor-pointer"
               >
-                <div className="flex items-center gap-3 p-3.5 sm:p-4 bg-white border border-slate-100 rounded-2xl hover:border-blue/25 hover:shadow-md transition-all text-left group">
-                  <div className="w-9 h-9 rounded-xl bg-blue/10 text-blue flex items-center justify-center shrink-0 group-hover:bg-blue group-hover:text-white transition-colors">
+                <div className="flex items-center gap-3 p-3.5 sm:p-4 bg-white border border-slate-100 rounded-2xl hover:border-blue/30 hover:shadow-lg transition-all text-left group">
+                  <div className="w-9 h-9 rounded-xl bg-blue/10 text-blue flex items-center justify-center shrink-0 group-hover:bg-blue group-hover:text-white transition-colors shadow-sm">
                     <Icon size={17} />
                   </div>
                   <span className="text-xs sm:text-sm text-ink font-semibold leading-snug group-hover:text-blue transition-colors">{text}</span>
@@ -866,7 +986,7 @@ function ContactCTA() {
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 flex flex-col text-center lg:text-left items-center lg:items-start"
         >
@@ -903,7 +1023,7 @@ function ContactCTA() {
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.6 }}
           className="lg:col-span-6 card-glow-wrap rounded-[2rem] sm:rounded-[2.5rem]"
         >
