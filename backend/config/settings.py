@@ -13,9 +13,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-replace-this-in-production')
+DEBUG = config('DEBUG', default=False, cast=bool)
 if not DEBUG and SECRET_KEY.startswith('django-insecure'):
     raise ValueError("Set a strong SECRET_KEY in production before starting Django")
-DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 
 # Render provides the external hostname automatically.
