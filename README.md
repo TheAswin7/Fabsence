@@ -33,7 +33,7 @@ attendance records.
 
 ### Prerequisites
 
-- Python 3.14
+- Python 3.12
 - Node.js 24
 - A MySQL server (local, Docker, or a hosted instance)
 
