@@ -3,7 +3,7 @@ Django settings for Student Attendance Management System.
 """
 
 import os
-import re
+from urllib.parse import urlparse, unquote
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
@@ -13,6 +13,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-replace-this-in-production')
+if not DEBUG and SECRET_KEY.startswith('django-insecure'):
+    raise ValueError("Set a strong SECRET_KEY in production before starting Django")
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 
@@ -83,8 +85,29 @@ ASGI_APPLICATION = 'config.asgi.application'
 # Database configuration
 # Set DATABASE_URL in your .env file (see .env.example) — never hardcode real
 # credentials here, this file is committed to version control.
-DATABASE_URL = config("DATABASE_URL", default="mysql://user:password@127.0.0.1:3306/student_attendance")
-match = re.match(r"^mysql://(?P<user>[^:]+):(?P<password>[^@]+)@(?P<host>[^:]+):(?P<port>\d+)/(?P<name>.+)$", DATABASE_URL)
+DATABASE_URL = config("DATABASE_URL", default="").strip()
+
+# Prefer a full MySQL URL when supplied. Otherwise use the MYSQL* variables
+# provided by Railway (or local .env configuration).
+if DATABASE_URL:
+    parsed_db_url = urlparse(DATABASE_URL)
+    if parsed_db_url.scheme != "mysql":
+        raise ValueError("DATABASE_URL must use the mysql:// scheme")
+    db_config = {
+        "name": unquote(parsed_db_url.path.lstrip("/")),
+        "user": unquote(parsed_db_url.username or ""),
+        "password": unquote(parsed_db_url.password or ""),
+        "host": parsed_db_url.hostname or "127.0.0.1",
+        "port": parsed_db_url.port or 3306,
+    }
+else:
+    db_config = {
+        "name": config("MYSQLDATABASE", default="student_attendance"),
+        "user": config("MYSQLUSER", default="root"),
+        "password": config("MYSQLPASSWORD", default=""),
+        "host": config("MYSQLHOST", default="127.0.0.1"),
+        "port": config("MYSQLPORT", default=3306, cast=int),
+    }
 
 # CONN_MAX_AGE keeps a DB connection open and reuses it across requests
 # instead of paying a fresh TCP+TLS+auth handshake every single request —
@@ -95,41 +118,22 @@ match = re.match(r"^mysql://(?P<user>[^:]+):(?P<password>[^@]+)@(?P<host>[^:]+):
 CONN_MAX_AGE = config("CONN_MAX_AGE", default=60, cast=int)
 CONN_HEALTH_CHECKS = True
 
-if match:
-    db_config = match.groupdict()
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": db_config["name"],
-            "USER": db_config["user"],
-            "PASSWORD": db_config["password"],
-            "HOST": db_config["host"],
-            "PORT": int(db_config["port"]),
-            "CONN_MAX_AGE": CONN_MAX_AGE,
-            "CONN_HEALTH_CHECKS": CONN_HEALTH_CHECKS,
-            "OPTIONS": {
-                "charset": "utf8mb4",
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": db_config["name"],
+        "USER": db_config["user"],
+        "PASSWORD": db_config["password"],
+        "HOST": db_config["host"],
+        "PORT": db_config["port"],
+        "CONN_MAX_AGE": CONN_MAX_AGE,
+        "CONN_HEALTH_CHECKS": CONN_HEALTH_CHECKS,
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": config("MYSQLDATABASE", default="railway"),
-            "USER": config("MYSQLUSER", default="root"),
-            "PASSWORD": config("MYSQLPASSWORD", default=""),
-            "HOST": config("MYSQLHOST", default="127.0.0.1"),
-            "PORT": config("MYSQLPORT", default="3306"),
-            "CONN_MAX_AGE": CONN_MAX_AGE,
-            "CONN_HEALTH_CHECKS": CONN_HEALTH_CHECKS,
-            "OPTIONS": {
-                "charset": "utf8mb4",
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
-        }
-    }
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
