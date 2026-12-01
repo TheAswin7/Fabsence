@@ -9,3 +9,5 @@ PyMySQL==1.1.0
 cryptography
 django-stubs
 matplotlib==3.11.0
+gunicorn==22.0.0
+whitenoise==6.7.0
